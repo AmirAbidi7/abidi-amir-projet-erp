@@ -1,0 +1,39 @@
+# ---- Systèmes d'exploitation ----
+.DS_Store
+Thumbs.db
+desktop.ini
+
+# ---- Éditeurs ----
+.vscode/*
+!.vscode/launch.json
+!.vscode/settings.json
+!.vscode/tasks.json
+.idea/
+*.swp
+
+# ---- AL / Business Central ----
+*.app
+.alpackages/
+.bcdev/
+.output/
+RadFiles/
+alcache/
+*.g.xlf
+!Translations/*.g.xlf
+
+# ---- Power Platform ----
+# Les sources décompressées (pac canvas unpack) sont versionnées.
+# Seules les sauvegardes binaires sont ignorées.
+*.msapp.bak
+bin/
+obj/
+
+# ---- Node / outils ----
+node_modules/
+package-lock.json
+
+# ---- Secrets ----
+.env
+.env.*
+*.pfx
+secrets/
