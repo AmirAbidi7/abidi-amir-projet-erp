@@ -107,6 +107,8 @@ erDiagram
 | `Justificatif` | Fichier | obligatoire si Maladie | Pièce jointe |
 | `ValideurN1` | Texte | alimenté par le flux | Destinataire du niveau 1 (ADR-003) |
 | `Commentaire` | Texte multiligne | facultatif | Dernier commentaire de décision |
+| `NbRelances` | Nombre entier | défaut 0 | Relances déjà envoyées (FLX-03) |
+| `DerniereRelance` | Date et heure | facultatif | Horodatage de la dernière relance |
 
 ### 2.3 `SoldeConge` — droits *(créée)*
 
@@ -117,6 +119,7 @@ erDiagram
 | `JoursAcquis` | Décimal | ≥ 0 | Droits de l'année |
 | `JoursPris` | Décimal | ≥ 0 | Débités après validation RH |
 | `JoursEnAttente` | Décimal | ≥ 0 | Réservés dès la soumission |
+| `MotifAjustement` | Texte multiligne | facultatif en base, obligatoire à la saisie | Justifie un ajustement RH (EF-11) |
 
 **Solde disponible = `JoursAcquis − JoursPris − JoursEnAttente`** (RG-02).
 
@@ -181,6 +184,8 @@ Utilisée par RG-01 pour exclure les jours non ouvrés.
 | 14/12/2026 | Ajout de `HistoriqueValidation` | Exigence de traçabilité EF-14 / ENF-03 |
 | 14/12/2026 | Ajout de `Utilisateur` | Affichage conditionnel par rôle (EF-13) |
 | 14/12/2026 | Ajout de `JourFerie` | Exactitude du calcul RG-01 |
+| 14/12/2026 | Ajout de `NbRelances` et `DerniereRelance` sur `DemandeConge` | Compteur et horodatage des relances (FLX-03) |
+| 14/12/2026 | Ajout de `MotifAjustement` sur `SoldeConge` | Traçabilité des ajustements RH (EF-11) |
 
 ## 4. Correspondance avec le modèle cible Business Central
 
