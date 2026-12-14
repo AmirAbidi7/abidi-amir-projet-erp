@@ -7,7 +7,7 @@ couvrent les quatre cas.
 | # | Flux | Déclencheur | Catégorie | Rôle |
 |---|---|---|---|---|
 | 1 | `FLX-01 Soumission demande` | Depuis Power Apps | Événementiel | Contrôles RG-01 à RG-05, RG-07, routage RG-04 |
-| 2 | `FLX-02 Circuit de validation` | Modification de ligne Dataverse | Approbation | N+1 puis RH, avec suppléance |
+| 2 | `FLX-02 Circuit de validation` | Depuis Power Apps | Approbation | N+1 puis RH, avec suppléance |
 | 3 | `FLX-03 Relance et escalade` | Planifié, quotidien 08:00 | Planifié | Relance à 48 h, escalade après 2 relances |
 | 4 | `FLX-04 Synchronisation des soldes` | Planifié, quotidien 06:00 | Planifié | Réconciliation avec Business Central |
 
@@ -54,27 +54,66 @@ requis 50 % ») plutôt qu'une erreur technique.
 
 ## FLX-02 — Circuit de validation
 
-```
-Déclencheur : Dataverse — lorsqu'une ligne DemandeConge est modifiée
+Ce flux ne s'exécute pas tout seul : il est **appelé par l'écran de décision**.
+La demande porte une intention (`ValidationN1`, `RefusRH`, `Annulation`…) et le
+flux, seul, a le droit d'écrire un statut.
 
-Branche « Soumise » :
-  1. Créer une approbation « Niveau 1 » affectée à ValideurN1
-  2. Attendre la réponse (délai 48 h)
-  3. Relire la demande :
-     - annulée entre-temps → terminer proprement
-     - statut inattendu → journaliser et terminer
-  4. Si approuvée → Statut = Validée N1, notifier les RH
-     Si refusée   → Statut = Refusée, libérer JoursEnAttente, notifier
-     Si expirée   → laisser FLX-03 relancer
-
-Branche « Validée N1 » :
-  5. Créer une approbation « Niveau 2 » affectée au groupe RH
-  6. Si approuvée → Statut = Validée RH
-                    JoursEnAttente -= NbJours
-                    JoursPris     += NbJours
-                    notifier employé et manager
-     Si refusée   → Statut = Refusée, libérer JoursEnAttente
 ```
+Déclencheur : Power Apps (V2)
+Entrées      : demandeId, action, commentaire
+Sorties      : { succes, message, demande }
+
+1. Relire la demande par son identifiant
+   - introuvable → retourner { succes: false, message: "Demande introuvable" }
+
+2. Vérifier que la transition est autorisée (RG-06) :
+   ValidationN1 : Soumise   → Validée N1
+   RefusN1      : Soumise   → Refusée
+   ValidationRH : Validée N1 → Validée RH
+   RefusRH      : Validée N1 → Refusée
+   Annulation   : Brouillon ou Soumise → Annulée
+   - sinon → retourner { succes: false, message: "Transition non autorisée
+     depuis l'état <statut>" }
+
+3. Vérifier que l'appelant a le droit d'agir :
+   - N1  : User().Email = ValideurN1
+   - RH  : usrCourant.Role = "RH"
+   - Annulation : User().Email = Demandeur, ou rôle RH pour une demande Validée N1
+   - sinon → { succes: false, message: "Vous n'êtes pas le valideur de cette demande" }
+
+4. Appliquer :
+   ValidationN1 → Statut = Validée N1, historiser (étape 1)
+   ValidationRH → Statut = Validée RH
+                  JoursEnAttente -= NbJours
+                  JoursPris     += NbJours
+                  historiser (étape 2)
+   Refus*       → Statut = Refusée, JoursEnAttente -= NbJours, historiser
+   Annulation   → Statut = Annulée, JoursEnAttente -= NbJours si l'état était Soumise
+   - le commentaire de refus est obligatoire : sans lui, refus rejeté
+
+5. Retourner { succes: true, message, demande: <ligne relue> }
+```
+
+Le flux renvoie l'objet au lieu de lever une exception, exactement comme
+`FLX-01` : l'écran affiche « Transition non autorisée depuis l'état Validée RH »
+plutôt qu'une erreur technique.
+
+**Pourquoi le connecteur Approbations a été écarté.** Il exige, pour ouvrir le
+lien d'approbation, une boîte aux lettres atteignable. Les comptes du jeu de
+données sont fictifs (`@demo.local`) et n'en ont pas ; le circuit aurait été
+correct sur le papier et intestable en démonstration. La décision est prise dans
+l'application et tracée en base, ce qui garde tout le contrôle côté serveur.
+
+**Pourquoi un déclencheur Power Apps et non « lorsqu'une ligne est modifiée ».**
+Un déclencheur sur modification se réveillerait aussi quand le flux lui-même
+écrit le statut : risque de boucle et de double décrément. Le déclencheur
+explicite rend le sens du flux lisible : on entre par une décision, on sort par
+un nouvel état.
+
+**Idempotence.** La relecture de l'étape 2 est ce qui protège du double clic et
+des deux validateurs simultanés : le second trouve l'état déjà changé et reçoit
+un refus propre, sans écraser la première décision. Aucune ligne de solde n'est
+débitée deux fois.
 
 ## FLX-03 — Relance et escalade
 
