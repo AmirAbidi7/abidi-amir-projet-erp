@@ -27,6 +27,9 @@ Power Fx complètes, points de vigilance.
 | Validation | [`screens/04-validation.md`](screens/04-validation.md) |
 | Soldes | [`screens/05-soldes.md`](screens/05-soldes.md) |
 
+L'ordre de construction et les formules à copier sont dans
+[`docs/09-guide-de-construction.md`](../docs/09-guide-de-construction.md).
+
 ## Conventions de nommage
 
 | Préfixe | Usage | Exemple |
@@ -55,33 +58,33 @@ scr<Nom>
 └── conActions         (boutons, visibilité calculée par le rôle et le statut)
 ```
 
-## Gestion du rôle
+## Gestion du rôle et mode démonstration
 
-Le rôle est déterminé au démarrage de l'application :
+L'identité est calculée en un seul endroit (`btnInit.OnSelect`, sur
+`scrAccueil`), à partir d'une seule variable :
 
 ```powerapps
-// OnStart
-Set(
-    varUtilisateur,
-    LookUp(Utilisateurs, Email = User().Email)
-);
-Set(
-    varRole,
-    If(
-        IsBlank(varUtilisateur), "Inconnu",
-        varUtilisateur.Role.Value
-    )
-);
+Set(varEmailActif, If(IsBlank(varEmailSimule), User().Email, varEmailSimule));
+
+Set(varUsrCourant, LookUp(Utilisateurs, Email = varEmailActif));
+Set(varEmpCourant, LookUp(Employes, Email = varEmailActif));
+Set(varSoldeCourant,
+    LookUp(SoldesConges, Employe = varEmailActif && Annee = varAnneeCourante));
+Set(varSoldeDisponible,
+    If(IsBlank(varSoldeCourant), 0,
+       varSoldeCourant.JoursAcquis
+       - varSoldeCourant.JoursPris
+       - varSoldeCourant.JoursEnAttente));
+
+Set(varRole, If(IsBlank(varUsrCourant), "Inconnu", varUsrCourant.Role.Value));
 Set(varEstRH, varRole = "RH");
 Set(varEstManager, varRole = "Manager" || varEstRH);
-Set(
-    varEmploye,
-    LookUp(Employes, Email = User().Email)
-);
 ```
 
-L'affichage conditionnel découle de ces trois variables. Aucun écran ne teste
-`User().Email` directement : la règle est centralisée.
+Aucun écran ne teste `User().Email` directement : la règle est centralisée, et
+le **mode démonstration** n'est qu'une valeur possible de `varEmailSimule`.
+Quand il est actif, un bandeau permanent affiche l'identité simulée ; les
+contrôles de rôle, eux, ne changent pas. Détail : [`screens/01-accueil.md`](screens/01-accueil.md) §2.
 
 ## Formules clés
 
@@ -94,23 +97,29 @@ calcul et fait foi.
 // lblNbJours.Text
 With(
     {
-        deb: conDateDebut.SelectedDate,
-        fin: conDateFin.SelectedDate
+        deb: dpDateDebut.SelectedDate,
+        fin: dpDateFin.SelectedDate
     },
-    With(
-        {
-            total: CountRows(
+    If(
+        IsBlank(deb) || IsBlank(fin) || fin < deb,
+        0,
+        With(
+            {
+                jours: ForAll(
+                    Sequence(DateDiff(deb, fin, Days) + 1),
+                    DateAdd(deb, Value - 1, Days)
+                )
+            },
+            CountRows(
                 Filter(
-                    Sequence(DateDiff(deb, fin) + 1),
-                    With(
-                        { j: DateAdd(deb, Value - 1, Days) },
-                        Weekday(j, Monday) <= 5
-                        && Not(j in colJoursFeries)
-                    )
+                    jours,
+                    Weekday(Value, Monday) <= 5
+                    && IsBlank(LookUp(colFeries, Date = Value))
                 )
             )
-        },
-        total - If(chkDemiDebut.Value, 0.5, 0) - If(chkDemiFin.Value, 0.5, 0)
+            - If(chkDemiDebut.Value, 0.5, 0)
+            - If(chkDemiFin.Value, 0.5, 0)
+        )
     )
 )
 ```
@@ -118,17 +127,13 @@ With(
 ### Solde projeté (aperçu, RG-02)
 
 ```powerapps
-// lblSoldeProjeté.Text
+// lblSoldeProjete.Text
 With(
-    {
-        solde: LookUp(
-            SoldesConges,
-            Employe = varEmploye.Email && Annee = Year(conDateDebut.SelectedDate)
-        )
-    },
-    With(
-        { disponible: solde.JoursAcquis - solde.JoursPris - solde.JoursEnAttente },
-        disponible - Value(lblNbJours.Text)
+    { projete: varSoldeDisponible - Value(lblNbJours.Text) },
+    If(
+        IsBlank(varSoldeCourant),
+        "Aucun droit pour " & varAnneeCourante,
+        "Reste après validation : " & Text(projete, "0.0") & " j"
     )
 )
 ```
@@ -141,10 +146,13 @@ l'utilisateur voit l'erreur avant de cliquer, et le flux la refuse de toute faç
 ```powerapps
 // btnSoumettre.DisplayMode
 If(
-    locDemandeCourante.Statut.Value <> "Brouillon"
-    || IsBlank(conDateDebut.SelectedDate)
-    || IsBlank(conDateFin.SelectedDate)
-    || Value(lblSoldeProjeté.Text) < 0,
+    IsBlank(drpTypeConge.Selected.Value)
+    || IsBlank(dpDateDebut.SelectedDate)
+    || IsBlank(dpDateFin.SelectedDate)
+    || dpDateFin.SelectedDate < dpDateDebut.SelectedDate
+    || IsBlank(txtMotif.Text)
+    || Value(lblNbJours.Text) <= 0
+    || Value(lblNbJours.Text) > varSoldeDisponible,
     DisplayMode.Disabled,
     DisplayMode.Edit
 )

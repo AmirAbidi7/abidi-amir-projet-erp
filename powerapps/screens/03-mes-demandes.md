@@ -42,7 +42,7 @@ Quatre boutons radio ou un `SegmentedControl` dont la valeur va dans
 SortByColumns(
     Filter(
         DemandesConges,
-        Demandeur = User().Email
+        Demandeur = varEmailActif
         && (
             locFiltreStatut = "Toutes"
             || (locFiltreStatut = "En cours"
@@ -63,8 +63,12 @@ Au clic sur une ligne :
 
 ```powerapps
 Set(locDemandeCourante, ThisItem);
-Set(conDetail.Visible, true)
+Set(varDetailVisible, true)
 ```
+
+`conDetail.Visible` vaut `varDetailVisible` ; on ne peut pas écrire
+`Set(conDetail.Visible, true)` — une propriété de contrôle n'est pas une
+variable. `varDetailVisible` est initialisé à `false` dans `OnVisible`.
 
 ### `galHistorique.Items`
 
@@ -102,14 +106,15 @@ notifie le valideur. Elle passe donc par le flux.
 ### `btnAnnuler.Visible`
 
 ```powerapps
-locDemandeCourante.Statut.Value in ["Brouillon", "Soumise"]
+!IsBlank(locDemandeCourante)
+&& locDemandeCourante.Statut.Value in ["Brouillon", "Soumise"]
 ```
 
 ### `btnAnnuler.OnSelect`
 
 ```powerapps
 If(
-    !locDemandeCourante.Statut.Value in ["Brouillon", "Soumise"],
+    !(locDemandeCourante.Statut.Value in ["Brouillon", "Soumise"]),
     Notify("Cette demande ne peut plus être annulée.", NotificationType.Warning);
     Exit(),
     If(
@@ -126,6 +131,7 @@ If(
         'FLX-02 Circuit'.Run(
             locDemandeCourante.DemandeCongeId,
             "Annulation",
+            varEmailActif,
             ""
         )
     );

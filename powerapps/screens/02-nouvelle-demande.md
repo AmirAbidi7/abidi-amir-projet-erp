@@ -81,10 +81,10 @@ implémentations, une seule définition (voir `docs/05-regles-de-gestion.md`).
 
 ```powerapps
 With(
-    { projete: soldeDisponible - Value(lblNbJours.Text) },
+    { projete: varSoldeDisponible - Value(lblNbJours.Text) },
     If(
-        IsBlank(soldeCourant),
-        "Aucun droit pour " & anneeCourante,
+        IsBlank(varSoldeCourant),
+        "Aucun droit pour " & varAnneeCourante,
         "Reste après validation : " & Text(projete, "0.0") & " j"
     )
 )
@@ -94,7 +94,7 @@ With(
 
 ```powerapps
 If(
-    Value(lblNbJours.Text) > soldeDisponible,
+    Value(lblNbJours.Text) > varSoldeDisponible,
     ColorValue("#C0392B"),
     ColorValue("#1B7A3E")
 )
@@ -115,8 +115,8 @@ If(
     || dpDateFin.SelectedDate < dpDateDebut.SelectedDate
     || IsBlank(txtMotif.Text)
     || Value(lblNbJours.Text) <= 0
-    || Value(lblNbJours.Text) > soldeDisponible
-    || (drpTypeConge.Selected.Value = "Maladie" && IsBlank(attJustificatif.Attachments))
+    || Value(lblNbJours.Text) > varSoldeDisponible
+    || (drpTypeConge.Selected.Value = "Maladie" && IsEmpty(attJustificatif.Attachments))
     || locEnvoiEnCours,
     DisplayMode.Disabled,
     DisplayMode.Edit
@@ -141,21 +141,33 @@ Set(
         DemandesConges,
         Defaults(DemandesConges),
         {
-            Demandeur:     User().Email,
-            TypeConge:     { Value: drpTypeConge.Selected.Value },
-            DateDebut:     dpDateDebut.SelectedDate,
-            DateFin:       dpDateFin.SelectedDate,
-            NbJours:       Value(lblNbJours.Text),
-            Statut:        { Value: "Brouillon" },
-            Motif:         txtMotif.Text
+            Demandeur: varEmailActif,
+            TypeConge: { Value: drpTypeConge.Selected.Value },
+            DateDebut: dpDateDebut.SelectedDate,
+            DateFin:   dpDateFin.SelectedDate,
+            DemiDebut: chkDemiDebut.Value,
+            DemiFin:   chkDemiFin.Value,
+            NbJours:   Value(lblNbJours.Text),
+            Statut:    { Value: "Brouillon" },
+            Motif:     txtMotif.Text
         }
     )
 );
-// Le justificatif est attaché par le contrôle natif :
-Patch(
-    DemandesConges,
-    locDemande,
-    { Justificatif: attJustificatif.Attachments }
+
+// Colonne Fichier Dataverse : on passe FileName + Value, pas la pièce jointe brute.
+// Contrôle Attachments moderne, Items = Blank(), MaxAttachments = 1.
+If(
+    !IsEmpty(attJustificatif.Attachments),
+    Patch(
+        DemandesConges,
+        locDemande,
+        {
+            Justificatif: {
+                FileName: First(attJustificatif.Attachments).Name,
+                Value:    First(attJustificatif.Attachments).Value
+            }
+        }
+    )
 );
 
 Set(
@@ -217,3 +229,11 @@ Switch(
 - Le nom du connecteur de flux doit être exactement `FLX-01 Soumission` ; après
   import, vérifier dans le volet des données.
 - Ne jamais écrire `Statut: "Soumise"` dans cet écran.
+- **Les demi-journées doivent être persistées** (`DemiDebut`, `DemiFin`) : le
+  flux recalcule `NbJours` à partir du même modèle. Sans ces deux colonnes,
+  l'aperçu affiche 4,5 et le flux écrit 5 — l'écart le plus difficile à expliquer
+  en soutenance.
+- **Le justificatif est une colonne Fichier**, alimentée par le contrôle
+  *Attachments* moderne (`Items = Blank()`), et non par l'ancien contrôle
+  *Pièces jointes* réservé à SharePoint. Sans fichier, une demande Maladie est
+  refusée par RG-07 — c'est voulu.

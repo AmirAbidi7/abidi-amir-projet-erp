@@ -60,7 +60,7 @@ flux, seul, a le droit d'écrire un statut.
 
 ```
 Déclencheur : Power Apps (V2)
-Entrées      : demandeId, action, commentaire
+Entrées      : demandeId, action, appelant, commentaire
 Sorties      : { succes, message, demande }
 
 1. Relire la demande par son identifiant
@@ -76,9 +76,9 @@ Sorties      : { succes, message, demande }
      depuis l'état <statut>" }
 
 3. Vérifier que l'appelant a le droit d'agir :
-   - N1  : User().Email = ValideurN1
-   - RH  : usrCourant.Role = "RH"
-   - Annulation : User().Email = Demandeur, ou rôle RH pour une demande Validée N1
+   - N1  : appelant = ValideurN1
+   - RH  : Utilisateur[appelant].Role = "RH"
+   - Annulation : appelant = Demandeur, ou rôle RH pour une demande Validée N1
    - sinon → { succes: false, message: "Vous n'êtes pas le valideur de cette demande" }
 
 4. Appliquer :
@@ -149,6 +149,12 @@ Déclencheur : Récurrence, tous les jours à 06:00
 En mode démonstration, l'étape 1 est remplacée par une lecture des mêmes données
 dans Dataverse : le flux reste exécutable sans ERP, et la bascule se fait sur une
 seule action.
+
+## Ordre de construction
+
+`FLX-01` puis `FLX-02` forment le chemin critique de la démonstration ; les
+détails d'implémentation (actions, expressions, valeurs de test) sont dans
+[`docs/09-guide-de-construction.md`](../docs/09-guide-de-construction.md).
 
 ## Fichiers de ce dossier
 

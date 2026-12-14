@@ -28,6 +28,8 @@ erDiagram
         choice TypeConge
         date DateDebut
         date DateFin
+        bool DemiDebut
+        bool DemiFin
         decimal NbJours
         choice Statut
         string Motif
@@ -101,7 +103,9 @@ erDiagram
 | `TypeConge` | Choix | Annuel, Maladie, Sans solde, Récupération | Nature |
 | `DateDebut` | Date seule | obligatoire | Début |
 | `DateFin` | Date seule | obligatoire, ≥ DateDebut | Fin |
-| `NbJours` | Décimal | > 0, pas 0,5 | Jours ouvrés calculés (RG-01) |
+| `DemiDebut` | Oui/Non | défaut Non | Première journée à midi (RG-01) |
+| `DemiFin` | Oui/Non | défaut Non | Dernière journée à midi (RG-01) |
+| `NbJours` | Décimal | > 0, minimum 0,5 | Jours ouvrés calculés (RG-01) |
 | `Statut` | Choix | Brouillon, Soumise, ValideeN1, ValideeRH, Refusee, Annulee | État |
 | `Motif` | Texte multiligne | obligatoire | Justification du demandeur |
 | `Justificatif` | Fichier | obligatoire si Maladie | Pièce jointe |
@@ -190,6 +194,7 @@ Utilisée par RG-01 pour exclure les jours non ouvrés.
 | 14/12/2026 | Ajout de `JourFerie` | Exactitude du calcul RG-01 |
 | 14/12/2026 | Ajout de `NbRelances` et `DerniereRelance` sur `DemandeConge` | Compteur et horodatage des relances (FLX-03) |
 | 14/12/2026 | Ajout de `MotifAjustement` sur `SoldeConge` | Traçabilité des ajustements RH (EF-11) |
+| 14/12/2026 | Ajout de `DemiDebut` et `DemiFin` sur `DemandeConge` | RG-01 : le flux recalcule `NbJours`, il doit connaître les demi-journées |
 
 ## 4. Correspondance avec le modèle cible Business Central
 

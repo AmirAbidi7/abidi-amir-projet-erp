@@ -13,8 +13,13 @@ qui est en attente, et quoi faire ensuite.
 scrAccueil (Screen)
 ├── conEnTete (Rectangle / Container)
 │   ├── lblTitre            "Mes congés"
-│   ├── lblUtilisateur      nom de l'employé connecté
+│   ├── lblUtilisateur      nom de l'employé actif
 │   └── lblRole             badge de rôle (Employé / Manager / RH)
+├── conModeDemo (GroupContainer, horizontal)
+│   ├── lblModeDemo         "MODE DÉMONSTRATION — vous agissez en tant que …"
+│   ├── drpModeDemo         sélecteur de compte
+│   └── btnQuitterDemo      "Revenir à mon compte"
+├── btnInit                 1 × 1 px, transparent — recalcule l'identité
 ├── conSolde (GroupContainer, vertical)
 │   ├── lblSoldeLibelle     "Solde disponible"
 │   ├── lblSoldeValeur      valeur en grand
@@ -30,71 +35,160 @@ scrAccueil (Screen)
     └── lblDemandeStatut
 ```
 
-## 2. Formules globales
+## 2. Identité de l'utilisateur actif
 
-À placer dans **`App.Formulas`** (formules nommées : recalculées automatiquement
-quand leurs dépendances changent, pas de `Set` à maintenir).
+Toute l'application lit **une seule valeur** : `varEmailActif`. Aucun écran
+n'appelle `User().Email` directement — sauf pour l'initialiser, dans `btnInit` :
 
 ```powerapps
-// --- Identité et rôle -------------------------------------------------
-usrCourant = LookUp(Utilisateurs, Email = User().Email);
-
-estRH = !IsBlank(usrCourant) && usrCourant.Role.Value = "RH";
-
-estManager = estRH || (!IsBlank(usrCourant) && usrCourant.Role.Value = "Manager");
-
-empCourant = LookUp(Employes, Email = User().Email);
-
-// --- Exercice et solde ------------------------------------------------
-anneeCourante = Year(Today());
-
-soldeCourant = LookUp(
-    SoldesConges,
-    Employe = User().Email && Annee = anneeCourante
-);
-
-soldeDisponible =
-    soldeCourant.JoursAcquis - soldeCourant.JoursPris - soldeCourant.JoursEnAttente;
-
-// --- Paramètres -------------------------------------------------------
-paramCouvertureMin = LookUp(Parametres, Cle = "CouvertureMinPourcent").Valeur;
+Set(varEmailActif, If(IsBlank(varEmailSimule), User().Email, varEmailSimule))
 ```
 
-> **Pourquoi des formules nommées et non `OnStart` ?** Une variable `Set` doit
-> être rafraîchie à la main après chaque changement ; une formule nommée se
-> recalcule seule. C'est la différence entre une application qui se désynchronise
-> et une qui ne peut pas.
+- En **production**, `varEmailSimule` est vide : l'identité est celle du compte
+  connecté, et le mode démonstration n'apparaît pas.
+- En **démonstration**, les comptes du jeu de données sont fictifs
+  (`@demo.local`) et ne peuvent pas ouvrir de session : `varEmailSimule` prend
+  le relais, piloté par un sélecteur visible et étiqueté.
 
-## 3. Formules des contrôles
+C'est une concession de démonstration, pas un mécanisme de production. Elle est
+isolée dans une seule variable, affichée en permanence à l'écran quand elle est
+active, et **les flux reçoivent la même valeur** : la vérification d'autorité de
+`FLX-02` reste donc côté serveur. Sans ce mode, un seul compte réel existerait et
+les vues Manager et RH ne pourraient jamais s'afficher.
+
+## 3. Initialisation
+
+### `App.OnStart`
+
+```powerapps
+ClearCollect(colFeries, JoursFeries);
+
+ClearCollect(
+    colComptesDemo,
+    { Libelle: "Compte réel — " & User().Email,              Email: "" },
+    { Libelle: "Jean Dupont — Employé (Informatique)",       Email: "jean.dupont@demo.local" },
+    { Libelle: "Leila Haddad — Employée (Informatique)",     Email: "leila.haddad@demo.local" },
+    { Libelle: "Sophie Martin — Manager (Informatique)",     Email: "sophie.martin@demo.local" },
+    { Libelle: "Karim Benali — Suppléant (Informatique)",    Email: "karim.benali@demo.local" },
+    { Libelle: "Fatima Belkacem — Employée (Comptabilité)",  Email: "fatima.belkacem@demo.local" },
+    { Libelle: "Amine Ziani — Direction (sans manager)",     Email: "amine.ziani@demo.local" },
+    { Libelle: "Nadia Cherif — RH",                          Email: "nadia.cherif@demo.local" }
+);
+
+Set(varEmailSimule, Blank());
+Set(varAnneeCourante, Year(Today()));
+```
+
+Les jours fériés sont préchargés une fois pour que le calcul de `NbJours` ne
+fasse pas un appel Dataverse par jour. Le volume est d'une dizaine de lignes :
+le préchargement est légitime.
+
+### `btnInit.OnSelect` — recalcul de l'identité
+
+Un seul endroit calcule qui est l'utilisateur, son rôle et son solde. Le bouton
+est un contrôle 1 × 1 px transparent, posé sur cet écran.
+
+```powerapps
+Set(varEmailActif, If(IsBlank(varEmailSimule), User().Email, varEmailSimule));
+
+Set(varUsrCourant, LookUp(Utilisateurs, Email = varEmailActif));
+Set(varEmpCourant, LookUp(Employes, Email = varEmailActif));
+Set(
+    varSoldeCourant,
+    LookUp(
+        SoldesConges,
+        Employe = varEmailActif && Annee = varAnneeCourante
+    )
+);
+
+Set(varSoldeDisponible,
+    If(
+        IsBlank(varSoldeCourant),
+        0,
+        varSoldeCourant.JoursAcquis
+        - varSoldeCourant.JoursPris
+        - varSoldeCourant.JoursEnAttente
+    )
+);
+
+Set(varRole, If(IsBlank(varUsrCourant), "Inconnu", varUsrCourant.Role.Value));
+Set(varEstRH, varRole = "RH");
+Set(varEstManager, varRole = "Manager" || varEstRH);
+```
+
+### `scrAccueil.OnVisible`
+
+```powerapps
+Select(btnInit)
+```
+
+Recharger l'identité à chaque retour sur l'accueil rafraîchit aussi le solde
+après une validation : l'utilisateur voit immédiatement l'effet de la décision.
+
+### `drpModeDemo`
+
+```powerapps
+// Items
+colComptesDemo
+
+// Default
+LookUp(colComptesDemo, Email = If(IsBlank(varEmailSimule), "", varEmailSimule))
+
+// OnChange
+Set(varEmailSimule, drpModeDemo.Selected.Email);
+Select(btnInit)
+```
+
+### `lblModeDemo.Text` et `conModeDemo.Visible`
+
+```powerapps
+// Visible — le bandeau n'existe que si une identité est simulée
+!IsBlank(varEmailSimule)
+
+// Text
+"MODE DÉMONSTRATION — vous agissez en tant que "
+& varEmpCourant.Prenom & " " & varEmpCourant.Nom
+& " · " & varRole
+```
+
+### `btnQuitterDemo.OnSelect`
+
+```powerapps
+Set(varEmailSimule, Blank());
+Select(btnInit)
+```
+
+### `btnSoldes` et `btnValidation` restent filtrés par le rôle
+
+Le mode démonstration change **qui** agit, jamais **ce que le rôle autorise** :
+un compte Employé simulé ne voit pas les boutons Manager. C'est ce qui rend la
+démonstration convaincante plutôt que magique.
+
+## 4. Formulas d'affichage
 
 ### `lblUtilisateur.Text`
 
 ```powerapps
 If(
-    IsBlank(empCourant),
-    User().Email,
-    empCourant.Prenom & " " & empCourant.Nom
+    IsBlank(varEmpCourant),
+    varEmailActif,
+    varEmpCourant.Prenom & " " & varEmpCourant.Nom
 )
 ```
 
 ### `lblRole.Text`
 
 ```powerapps
-If(
-    estRH, "RH",
-    estManager, "Manager",
-    IsBlank(usrCourant), "Non habilité",
-    "Employé"
-)
+varRole
 ```
 
 ### `lblSoldeValeur.Text`
 
 ```powerapps
 If(
-    IsBlank(soldeCourant),
+    IsBlank(varSoldeCourant),
     "—",
-    Text(soldeDisponible, "0.0") & " j"
+    Text(varSoldeDisponible, "0.0") & " j"
 )
 ```
 
@@ -102,8 +196,8 @@ If(
 
 ```powerapps
 If(
-    IsBlank(soldeCourant), ColorValue("#8A8A8A"),
-    soldeDisponible <= 0, ColorValue("#C0392B"),
+    IsBlank(varSoldeCourant), ColorValue("#8A8A8A"),
+    varSoldeDisponible <= 0, ColorValue("#C0392B"),
     ColorValue("#1B7A3E")
 )
 ```
@@ -112,11 +206,11 @@ If(
 
 ```powerapps
 If(
-    IsBlank(soldeCourant),
-    "Aucun droit initialisé pour " & anneeCourante & " — contactez les RH",
-    "Acquis " & Text(soldeCourant.JoursAcquis, "0.0")
-    & " · Pris " & Text(soldeCourant.JoursPris, "0.0")
-    & " · En attente " & Text(soldeCourant.JoursEnAttente, "0.0")
+    IsBlank(varSoldeCourant),
+    "Aucun droit initialisé pour " & varAnneeCourante & " — contactez les RH",
+    "Acquis " & Text(varSoldeCourant.JoursAcquis, "0.0")
+    & " · Pris " & Text(varSoldeCourant.JoursPris, "0.0")
+    & " · En attente " & Text(varSoldeCourant.JoursEnAttente, "0.0")
 )
 ```
 
@@ -124,13 +218,13 @@ If(
 
 ```powerapps
 // btnValidation.Visible
-estManager
+varEstManager
 
 // btnSoldes.Visible
-estRH
+varEstRH
 
 // btnNouvelleDemande.Visible
-!IsBlank(empCourant)
+!IsBlank(varEmpCourant)
 ```
 
 Masquer ne suffit pas : l'écran `scrSoldes` vérifie aussi le rôle à son
@@ -143,7 +237,7 @@ Trois barrières, parce que masquer un bouton n'est pas une autorisation.
 SortByColumns(
     Filter(
         DemandesConges,
-        Demandeur = User().Email
+        Demandeur = varEmailActif
         && Statut.Value in ["Brouillon", "Soumise", "ValideeN1"]
     ),
     "DateDebut",
@@ -183,21 +277,14 @@ Set(locDemandeCourante, ThisItem);
 Navigate(scrMesDemandes, ScreenTransition.Fade)
 ```
 
-## 4. Initialisation (`App.OnStart`)
-
-Une seule chose à précharger : les jours fériés, pour que le calcul de `NbJours`
-ne fasse pas un appel Dataverse par jour.
-
-```powerapps
-ClearCollect(colFeries, JoursFeries);
-```
-
-> Si les jours fériés changent, relancer `ClearCollect` depuis l'écran RH. Le
-> volume est d'une dizaine de lignes : le préchargement est légitime.
-
 ## 5. Points de vigilance
 
-- `soldeCourant` peut être vide : tout affichage doit passer par `If(IsBlank(...))`.
+- `varSoldeCourant` peut être vide : tout affichage doit passer par
+  `If(IsBlank(...))`.
 - La colonne `Statut` est un choix : toujours `.Value`, jamais la colonne seule.
 - Le nom `DemandesConges` est le **nom pluriel** de la table. S'il diffère dans
   ton environnement, corriger ici et dans les quatre autres écrans.
+- Ne pas déplacer l'identité dans `App.Formulas` : une formule nommée ne peut pas
+  être réécrite, et le mode démonstration doit pouvoir changer d'identité.
+- `Select(btnInit)` doit rester la seule voie de recalcul ; dupliquer les huit
+  `Set` dans chaque écran est la garantie qu'un seul sera oublié.

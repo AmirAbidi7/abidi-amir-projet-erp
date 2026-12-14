@@ -40,7 +40,7 @@ scrSoldes (Screen)
 
 ```powerapps
 If(
-    !estRH,
+    !varEstRH,
     Notify("Cet écran est réservé aux ressources humaines.", NotificationType.Error);
     Back()
 )
@@ -122,7 +122,7 @@ signal. Le RH le voit sans avoir à comparer des chiffres.
 ```powerapps
 Parent.Width
 * Max(0, ThisItem.Disponible)
-/ Max(1, ThisItem.Acquis)
+/ Max(1, galSoldes.Selected.Acquis)
 ```
 
 `Max(1, ...)` évite la division par zéro sur un employé dont les droits ne sont
@@ -154,7 +154,7 @@ demander, et le comprendra comme un bug de l'application.
 
 ```powerapps
 // Default
-ThisItem.Acquis
+galSoldes.Selected.Acquis
 
 // OnChange
 Set(varAjustementEnCours, true)
@@ -167,7 +167,7 @@ un absolu à l'aveugle.
 
 ```powerapps
 With(
-    { ecart: numNouveauxDroits.Value - ThisItem.Acquis },
+    { ecart: numNouveauxDroits.Value - galSoldes.Selected.Acquis },
     If(
         ecart = 0, "aucun changement",
         "écart : " & If(ecart > 0, "+", "") & Text(ecart, "0.0") & " j"
@@ -177,18 +177,18 @@ With(
 
 ```powerapps
 // lblEcart.Color
-If(numNouveauxDroits.Value > ThisItem.Acquis, ColorValue("#1B7A3E"), ColorValue("#C0392B"))
+If(numNouveauxDroits.Value > galSoldes.Selected.Acquis, ColorValue("#1B7A3E"), ColorValue("#C0392B"))
 ```
 
 ### `btnEnregistrerAjustement.DisplayMode`
 
 ```powerapps
 If(
-    IsBlank(ThisItem.Email)
+    IsBlank(galSoldes.Selected.Email)
     || numNouveauxDroits.Value < 0
-    || numNouveauxDroits.Value = ThisItem.Acquis
+    || numNouveauxDroits.Value = galSoldes.Selected.Acquis
     || IsBlank(Trim(txtMotifAjustement.Text))
-    || numNouveauxDroits.Value < ThisItem.Pris + ThisItem.EnAttente,
+    || numNouveauxDroits.Value < galSoldes.Selected.Pris + galSoldes.Selected.EnAttente,
     DisplayMode.Disabled,
     DisplayMode.Edit
 )
@@ -204,7 +204,7 @@ négatif sans que rien ne le signale.
 ```powerapps
 If(
     !Confirm(
-        "Fixer les droits de " & ThisItem.NomComplet
+        "Fixer les droits de " & galSoldes.Selected.NomComplet
         & " à " & Text(numNouveauxDroits.Value, "0.0") & " jours ?",
         ConfirmDialogStyle.Question
     ),
@@ -212,14 +212,14 @@ If(
 );
 
 With(
-    { ligne: LookUp(SoldesConges, Employe = ThisItem.Email && Annee = drpAnnee.Selected.Value) },
+    { ligne: LookUp(SoldesConges, Employe = galSoldes.Selected.Email && Annee = drpAnnee.Selected.Value) },
     If(
         IsBlank(ligne),
         Patch(
             SoldesConges,
             Defaults(SoldesConges),
             {
-                Employe:        ThisItem.Email,
+                Employe:        galSoldes.Selected.Email,
                 Annee:          drpAnnee.Selected.Value,
                 JoursAcquis:    numNouveauxDroits.Value,
                 JoursPris:      0,
@@ -239,7 +239,7 @@ With(
 );
 
 Notify(
-    "Droits de " & ThisItem.NomComplet & " mis à jour.",
+    "Droits de " & galSoldes.Selected.NomComplet & " mis à jour.",
     NotificationType.Success
 );
 Reset(txtMotifAjustement);
@@ -282,8 +282,9 @@ modifications du modèle.
 - `drpAnnee.Selected.Value` doit être initialisé dans `Screen.OnVisible`
   (`Set(varAnneeCourante, Year(Today()))`) sinon la galerie est vide au premier
   affichage.
-- `ThisItem` dans `conAjustement` désigne la ligne de galerie ; si le conteneur
-  sort de la galerie, il faut passer par `galSoldes.Selected`.
+- `ThisItem` n'existe que **dans** la galerie. `conAjustement` étant un frère de
+  `galSoldes`, toutes ses formules passent par `galSoldes.Selected` — l'inverse
+  produit un écran vide sans message d'erreur.
 - Ne jamais écrire `JoursPris` ni `JoursEnAttente` depuis cet écran : ces deux
   colonnes sont pilotées exclusivement par les flux. Les corriger à la main
   désynchroniserait les soldes des demandes réelles.

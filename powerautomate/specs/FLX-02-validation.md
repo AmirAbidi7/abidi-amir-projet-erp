@@ -13,9 +13,9 @@ soldes — après avoir vérifié que la transition et l'auteur sont légitimes.
 |---|---|
 | Nom | `FLX-02 Circuit` |
 | Déclencheur | Power Apps (V2) |
-| Entrées | `demandeId` (texte), `action` (texte), `commentaire` (texte) |
+| Entrées | `demandeId` (texte), `action` (texte), `appelant` (texte), `commentaire` (texte) |
 | Sortie | Objet `{ succes: boolean, message: string, demande: object }` |
-| Appel | `'FLX-02 Circuit'.Run(id, "ValidationN1", txtCommentaire.Text)` |
+| Appel | `'FLX-02 Circuit'.Run(id, "ValidationN1", varEmailActif, txtCommentaire.Text)` |
 
 Actions acceptées :
 
@@ -67,15 +67,26 @@ l'ordre des écritures rend l'échec partiel détectable.
 
 ## 4. Vérification de l'auteur
 
-Le flux reçoit `User().Email` de l'application dans une quatrième entrée
-`appelant`. Sans elle, le flux n'a aucun moyen de savoir qui agit : Power Apps
-n'envoie que ce qu'on lui passe.
+Le flux reçoit l'identité de l'appelant dans une quatrième entrée `appelant`.
+Sans elle, le flux n'a aucun moyen de savoir qui agit : Power Apps n'envoie que
+ce qu'on lui passe.
+
+L'application transmet `varEmailActif`. En production, cette variable vaut
+`User().Email`. En démonstration, elle vaut le compte simulé choisi dans
+l'application (`@demo.local`) — le flux n'a pas à le savoir : il vérifie
+l'appelant contre `ValideurN1` ou la table `Utilisateur` exactement de la même
+façon. Le mode démonstration change l'identité présentée, jamais les droits.
 
 | Action | Règle |
 |---|---|
-| `ValidationN1`, `RefusN1` | `appelant = demande.ValideurN1` |
+| `ValidationN1`, `RefusN1` | `appelant = demande.ValideurN1`, **ou** rôle RH quand `ValideurN1 = "RH"` |
 | `ValidationRH`, `RefusRH` | `Utilisateur[appelant].Role = "RH"` |
 | `Annulation` | `appelant = demande.Demandeur`, ou rôle RH si statut = Validée N1 |
+
+La seconde clause du niveau 1 n'est pas un raccourci : quand le demandeur n'a
+pas de manager (RG-04), le flux a écrit `ValideurN1 = "RH"`. Sans elle, aucune
+demande de ce type ne pourrait franchir le niveau 1, et le circuit serait bloqué
+sur un état sans issue.
 
 Un refus d'autorisation renvoie :
 « Vous n'êtes pas le valideur désigné de cette demande. »

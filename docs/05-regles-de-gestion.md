@@ -30,7 +30,7 @@ demi-journée vaut 0,5.
 
 | Mode | Emplacement |
 |---|---|
-| Opérationnel | Power Fx, `Concat` sur `Sequence` de dates, puis soustraction des jours fériés |
+| Opérationnel | Power Fx (aperçu) et Power Automate (autorité) : énumération des dates, filtre week-end, exclusion des jours fériés |
 | Cible | AL, `Codeunit "Gestion congés"` → `CalculerJoursOuvres` |
 
 **Cas de test.**

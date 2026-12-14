@@ -83,6 +83,7 @@ comme source du cycle de vie),
 | [`docs/06-plan-de-recette.md`](docs/06-plan-de-recette.md) | Plan de tests et jeux de données |
 | [`docs/07-creation-des-tables.md`](docs/07-creation-des-tables.md) | Création des tables complémentaires, pas à pas |
 | [`docs/08-export-import-solution.md`](docs/08-export-import-solution.md) | Export, réimport et sauvegarde de la solution |
+| [`docs/09-guide-de-construction.md`](docs/09-guide-de-construction.md) | Ordre de construction, formules à copier, script de démonstration |
 
 ## 4. Arborescence
 
@@ -119,6 +120,11 @@ Le service **Informatique** compte 4 employés actifs ; le seuil de couverture e
 fixé à 50 %, ce qui rend RG-05 observable : deux absences simultanées passent,
 trois sont refusées.
 
+Ces comptes n'existant pas dans l'annuaire du tenant, l'application comporte un
+**mode démonstration** explicite : un sélecteur étiqueté remplace l'identité
+présentée. Les contrôles de rôle et les vérifications côté flux restent
+identiques — voir [`docs/09-guide-de-construction.md`](docs/09-guide-de-construction.md) §B.4.
+
 ## 6. Installation et import
 
 ### 6.1 Prérequis
@@ -138,12 +144,13 @@ trois sont refusées.
 4. Importer le jeu de données de démonstration (voir
    [`docs/06-plan-de-recette.md`](docs/06-plan-de-recette.md)).
 
-### 6.3 Import de l'application
+### 6.3 Construction de l'application
 
-1. **Applications** → **Importer une application canvas** →
-   `powerapps/source/`.
-2. Reconnecter les sources de données Dataverse si l'environnement diffère.
-3. Partager l'application avec les comptes de démonstration.
+L'application canvas se construit dans le portail, écran par écran :
+[`docs/09-guide-de-construction.md`](docs/09-guide-de-construction.md) donne
+l'ordre exact, les propriétés à copier et les valeurs de test. Une fois
+terminée, elle s'exporte en solution (voir
+[`docs/08-export-import-solution.md`](docs/08-export-import-solution.md)).
 
 ### 6.4 Import des flux
 
@@ -168,8 +175,8 @@ Voir [`al/README.md`](al/README.md) pour le détail des objets et des prérequis
 |---|---|
 | Analyse, modélisation, cahier des charges | Terminé |
 | Modèle de données Dataverse | Terminé |
-| Application canvas (5 écrans) | Spécifié — à construire dans Studio |
-| Flux Power Automate (4) | Spécifiés — à construire dans le portail |
+| Application canvas (5 écrans) | Spécifiée — construite dans Studio selon `docs/09` |
+| Flux Power Automate (4) | Spécifiés — construits dans le portail selon `docs/09` |
 | Extension AL | Écrit — non compilé (aucun environnement BC) |
 | Rapport, support, vidéo | À faire |
 

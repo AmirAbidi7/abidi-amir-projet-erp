@@ -38,16 +38,19 @@ scrValidation (Screen)
 SortByColumns(
     Switch(
         true,
-        estRH,
+        varEstRH,
             Filter(
                 DemandesConges,
                 Statut.Value = "ValideeN1"
+                // ValideurN1 = "RH" quand le demandeur n'a pas de manager
+                // (RG-04) : ces demandes entrent directement dans la file RH.
+                || (Statut.Value = "Soumise" && ValideurN1 = "RH")
             ),
-        estManager,
+        varEstManager,
             Filter(
                 DemandesConges,
                 Statut.Value = "Soumise"
-                && ValideurN1 = User().Email
+                && ValideurN1 = varEmailActif
             ),
         Filter(DemandesConges, false)   // ni RH ni manager : file vide
     ),
@@ -89,9 +92,17 @@ With(
             && Annee = Year(galFile.Selected.DateDebut)
         )
     },
-    "Solde du demandeur : "
-    & Text(s.JoursAcquis - s.JoursPris - s.JoursEnAttente, "0.0")
-    & " j — cette demande en consomme " & galFile.Selected.NbJours
+    If(
+        IsBlank(galFile.Selected),
+        "Sélectionnez une demande.",
+        If(
+            IsBlank(s),
+            "Aucun solde initialisé pour ce demandeur.",
+            "Solde du demandeur : "
+            & Text(s.JoursAcquis - s.JoursPris - s.JoursEnAttente, "0.0")
+            & " j — cette demande en consomme " & galFile.Selected.NbJours
+        )
+    )
 )
 ```
 
@@ -122,14 +133,17 @@ With(
 ### `btnValider.OnSelect`
 
 ```powerapps
+Set(locEnCours, true);
 Set(
     locReponse,
     'FLX-02 Circuit'.Run(
         galFile.Selected.DemandeCongeId,
-        If(estRH, "ValidationRH", "ValidationN1"),
+        If(varEstRH, "ValidationRH", "ValidationN1"),
+        varEmailActif,
         txtCommentaire.Text
     )
 );
+Set(locEnCours, false);
 If(
     locReponse.succes,
     Notify("Décision enregistrée.", NotificationType.Success);
@@ -145,14 +159,17 @@ If(
 If(
     IsBlank(Trim(txtCommentaire.Text)),
     Notify("Un motif est obligatoire pour refuser.", NotificationType.Warning, 6000),
+    Set(locEnCours, true);
     Set(
         locReponse,
         'FLX-02 Circuit'.Run(
             galFile.Selected.DemandeCongeId,
-            If(estRH, "RefusRH", "RefusN1"),
+            If(varEstRH, "RefusRH", "RefusN1"),
+            varEmailActif,
             txtCommentaire.Text
         )
     );
+    Set(locEnCours, false);
     If(
         locReponse.succes,
         Notify("Demande refusée.", NotificationType.Success);
@@ -163,7 +180,7 @@ If(
 )
 ```
 
-### `btnValider.DisplayMode`
+### `btnValider.DisplayMode` et `btnRefuser.DisplayMode`
 
 ```powerapps
 If(
@@ -173,10 +190,24 @@ If(
 )
 ```
 
+`locEnCours` est initialisé à `false` dans `scrValidation.OnVisible`. Sans lui,
+un double clic envoie deux appels : le premier change l'état, le second reçoit
+un refus propre — mais l'utilisateur voit une erreur alors que tout s'est bien
+passé.
+
+### `txtCommentaire` et `OnVisible`
+
+```powerapps
+// scrValidation.OnVisible
+Set(locEnCours, false);
+Reset(txtCommentaire)
+```
+
 ## 5. Pourquoi la décision passe par un flux
 
 L'écran ne modifie aucun statut. Il transmet une **intention** (`"ValidationN1"`,
-`"RefusRH"`, …) et c'est `FLX-02` qui :
+`"RefusRH"`, …), **l'identité de l'appelant** (`varEmailActif`, y compris en mode
+démonstration) et le commentaire ; c'est `FLX-02` qui :
 
 1. relit l'état courant de la demande ;
 2. vérifie que la transition est autorisée (RG-06) ;

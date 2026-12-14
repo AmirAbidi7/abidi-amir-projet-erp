@@ -1,7 +1,7 @@
 # 07 — Création des tables complémentaires dans Dataverse
 
 Ce document décrit **où** et **comment** créer les quatre tables qui manquent,
-et les trois colonnes à ajouter aux tables existantes. Il complète
+et les cinq colonnes à ajouter aux tables existantes. Il complète
 [`04-modele-donnees.md`](04-modele-donnees.md), qui donne la spécification
 fonctionnelle ; ici, c'est la manipulation.
 
@@ -55,6 +55,26 @@ existe.
 3. Utilisateur          (aucune dépendance)
 4. HistoriqueValidation (dépend de DemandeConge, qui existe déjà)
 ```
+
+### Les noms exacts à saisir
+
+Le **nom au pluriel** devient le nom de la source de données dans Power Apps,
+donc le nom utilisé dans toutes les formules. Il doit être saisi sans accent et
+sans espace, exactement comme ci-dessous :
+
+| Table | Nom (singulier) | Nom au pluriel = nom Power Fx |
+|---|---|---|
+| Demande de congé | `DemandeConge` | `DemandesConges` |
+| Solde de congé | `SoldeConge` | `SoldesConges` |
+| Employé | `Employe` | `Employes` |
+| Utilisateur | `Utilisateur` | `Utilisateurs` |
+| Paramètre | `Parametre` | `Parametres` |
+| Jour férié | `JourFerie` | `JoursFeries` |
+| Historique validation | `HistoriqueValidation` | `HistoriquesValidation` |
+
+Si une table existante porte un autre pluriel (« Demandes de congé »), le
+corriger maintenant coûte dix secondes ; le corriger après avoir écrit cinq
+écrans coûte une heure de remplacement global.
 
 ---
 
@@ -116,7 +136,7 @@ Optionnel mais recommandé : créer une **clé secondaire** sur `Date`
 
 ### 3.4 `HistoriqueValidation` — le journal
 
-**Nom d'affichage :** `Historique validation` — **Pluriel :** `Historiques validation` — **Colonne principale :** laisser celle proposée (`Nom`), elle n'est pas utilisée
+**Nom d'affichage :** `Historique validation` — **Pluriel :** `HistoriquesValidation` — **Colonne principale :** laisser celle proposée (`Nom`), elle n'est pas utilisée
 
 | Nom d'affichage | Type | Obligatoire | Remarques |
 |---|---|---|---|
@@ -138,18 +158,21 @@ Optionnel mais recommandé : créer une **clé secondaire** sur `Date`
 
 ---
 
-## 4. Les trois colonnes à ajouter aux tables existantes
+## 4. Les cinq colonnes à ajouter aux tables existantes
 
 Ouvrir la table → **Colonnes** → **Nouvelle colonne**.
 
 | Table | Colonne | Type | Détail |
 |---|---|---|---|
+| `DemandeConge` | `DemiDebut` | Oui/Non | Valeur par défaut : Non. Première journée à midi |
+| `DemandeConge` | `DemiFin` | Oui/Non | Valeur par défaut : Non. Dernière journée à midi |
 | `DemandeConge` | `NbRelances` | Nombre entier | Valeur par défaut : `0` |
 | `DemandeConge` | `DerniereRelance` | Date et heure | Facultatif, format date et heure |
 | `SoldeConge` | `MotifAjustement` | Texte multiligne | Facultatif en base, obligatoire à la saisie |
 
-Sans les deux premières, `FLX-03` renvoie une relance **chaque jour** après la
-48ᵉ heure. Sans la troisième, un ajustement de solde est possible mais
+Sans `NbRelances` et `DerniereRelance`, `FLX-03` renvoie une relance **chaque jour**
+après la 48ᵉ heure. Sans `DemiDebut` et `DemiFin`, l'aperçu de l'écran compte
+4,5 jours et le flux en écrit 5. Sans la troisième, un ajustement de solde est possible mais
 inexplicable six mois plus tard (EF-11).
 
 ---
