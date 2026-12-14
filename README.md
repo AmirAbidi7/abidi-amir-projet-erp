@@ -82,6 +82,7 @@ comme source du cycle de vie),
 | [`docs/05-regles-de-gestion.md`](docs/05-regles-de-gestion.md) | RG-01 à RG-07 et cas de test |
 | [`docs/06-plan-de-recette.md`](docs/06-plan-de-recette.md) | Plan de tests et jeux de données |
 | [`docs/07-creation-des-tables.md`](docs/07-creation-des-tables.md) | Création des tables complémentaires, pas à pas |
+| [`docs/08-export-import-solution.md`](docs/08-export-import-solution.md) | Export, réimport et sauvegarde de la solution |
 
 ## 4. Arborescence
 
