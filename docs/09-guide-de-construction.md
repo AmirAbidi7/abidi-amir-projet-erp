@@ -458,8 +458,8 @@ pas stables.
 | 12 | **Sélectionner** `FeriesTexte` | de `Feries` → `formatDateTime(item()?['new_date'], 'yyyy-MM-dd')` |
 | 13 | Composer `Jours` | `range(0, add(div(sub(ticks(outputs('Fin')), ticks(outputs('Debut'))), 864000000000), 1))` |
 | 14 | **Sélectionner** `JoursOuvres` | de `Jours` → `if(and(greaterOrEquals(dayOfWeek(addDays(outputs('Debut'), item())), 1), lessOrEquals(dayOfWeek(addDays(outputs('Debut'), item())), 5)), formatDateTime(addDays(outputs('Debut'), item()), 'yyyy-MM-dd'), null)` |
-| 15 | **Filtrer un tableau** `JoursRetenus` | de `JoursOuvres` → `and(not(equals(item(), null)), not(contains(outputs('FeriesTexte'), item())))` |
-| 16 | Composer `NbJours` | `max(0.5, sub(length(outputs('JoursRetenus')), add(if(equals(outputs('Demande')?['body']?['new_demidebut'], true), 0.5, 0), if(equals(outputs('Demande')?['body']?['new_demifin'], true), 0.5, 0))))` |
+| 15 | **Filtrer un tableau** `JoursRetenus` | de `JoursOuvres` → `and(not(equals(item(), null)), not(contains(body('FeriesTexte'), item())))` |
+| 16 | Composer `NbJours` | `max(0.5, sub(length(body('JoursRetenus')), add(if(equals(outputs('Demande')?['body']?['new_demidebut'], true), 0.5, 0), if(equals(outputs('Demande')?['body']?['new_demifin'], true), 0.5, 0))))` |
 | 17 | **Condition** `RG-01 positif` | `lessOrEquals(outputs('NbJours'), 0)` → oui : `varMessage` = « La période ne contient aucun jour ouvré. », `varRegle` = `RG-01` |
 | 18 | **Lister des lignes** `Actives` | filtre RG-03 ci-dessous, 100 lignes |
 | 19 | **Condition** `RG-03 chevauchement` | `greater(length(outputs('Actives')?['body/value']), 0)` → oui : message citant `new_datedebut` / `new_datefin` du premier élément, `varRegle` = `RG-03` |
@@ -471,7 +471,7 @@ pas stables.
 | 25 | **Lister des lignes** `Effectif` | `new_service eq '<service>' and new_actif eq true` → `Effectif` |
 | 26 | Composer `EffectifNb` | `length(outputs('Effectif')?['body/value'])` |
 | 27 | **Sélectionner** `EmailsService` | de `Effectif` → `concat('new_demandeur eq ''', item()?['new_email'], '''')` |
-| 28 | Composer `ClauseEmails` | `concat('(', join(outputs('EmailsService'), ' or '), ')')` |
+| 28 | Composer `ClauseEmails` | `concat('(', join(body('EmailsService'), ' or '), ')')` |
 | 29 | **Appliquer à chacun** `Jours` | → conditions, lecture et test ci-dessous |
 
 Dans la boucle, trois conditions imbriquées, puis la lecture et le test :
@@ -480,7 +480,7 @@ Dans la boucle, trois conditions imbriquées, puis la lecture et le test :
 Condition « message vide »      : empty(variables('varMessage'))
   Condition « jour ouvré »      : and(greaterOrEquals(dayOfWeek(addDays(outputs('Debut'), item())),1),
                                        lessOrEquals(dayOfWeek(addDays(outputs('Debut'), item())),5))
-    Condition « pas férié »     : not(contains(outputs('FeriesTexte'),
+    Condition « pas férié »     : not(contains(body('FeriesTexte'),
                                        formatDateTime(addDays(outputs('Debut'), item()), 'yyyy-MM-dd')))
       Lister des lignes `Absents` : new_statut eq 4
                                     and new_datedebut le '<jour>'
@@ -509,6 +509,11 @@ Suite, hors boucle :
 | 33 | **Condition** `Aucune erreur` | `empty(variables('varMessage'))` |
 
 Branche **oui** (l'ordre des écritures compte) :
+
+> Sur une colonne de choix, le connecteur Dataverse attend la **valeur
+> entière**. Le plus sûr : choisir l'option dans la liste déroulante de
+> l'action (elle écrit l'entier), et non taper le libellé. Pour une valeur
+> calculée, basculer la case en mode expression.
 
 1. **Mettre à jour une ligne** `DemandeConge` : `Statut` = Soumise,
    `ValideurN1` = `outputs('ValideurFinal')`, `NbJours` = `outputs('NbJours')`.
@@ -621,7 +626,9 @@ if(not(outputs('TransitionOk')),
       'Un motif est obligatoire pour refuser.'))
 ```
 
-Branche **oui** :
+Branche **oui**. Même règle que dans `FLX-01` : les colonnes de choix
+(`Statut`, `Decision`) attendent la valeur entière ; on la choisit dans la liste
+déroulante de l'action ou on bascule la case en expression.
 
 | # | Action | Réglage |
 |---|---|---|

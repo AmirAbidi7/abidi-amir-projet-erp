@@ -172,9 +172,12 @@ If(
 
 ## Format des fichiers de ce dossier
 
-L'application est versionnée sous forme de **sources décompressées**
-(`pac canvas unpack`), pas sous forme de `.msapp` binaire : le diff Git reste
-lisible et le code Power Fx est consultable directement.
+Le dossier `source/` est **vide à ce stade** : l'application se construit dans
+le portail, écran par écran, en suivant
+[`docs/09-guide-de-construction.md`](../docs/09-guide-de-construction.md). Une
+fois terminée, elle s'exporte en `.msapp`, puis se décompresse avec
+`pac canvas unpack` dans `source/` — pas de binaire dans Git, le diff reste
+lisible et le code Power Fx consultable directement.
 
 ```
 powerapps/
