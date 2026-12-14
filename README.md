@@ -6,7 +6,7 @@ validation à deux niveaux, notification, relance et suivi des soldes.
 
 **Projet individuel — module ERP.**
 Auteur : **Amir Abidi**
-Dépôt : `ERP-IGL5/abidi-amir-projet-erp`
+Dépôt : `abidi-amir-projet-erp`
 
 ---
 

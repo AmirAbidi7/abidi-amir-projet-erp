@@ -18,7 +18,7 @@ et jours fériés du calendrier.
 **Formule.**
 
 ```
-NbJours = Σ  [ j ouuvré ]   pour j de DateDebut à DateFin
+NbJours = Σ  [ j ouvré ]   pour j de DateDebut à DateFin
 où j est ouvré  ⇔  jour(j) ∉ {samedi, dimanche}  ∧  j ∉ JourFerie
 ```
 
