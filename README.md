@@ -81,6 +81,7 @@ comme source du cycle de vie),
 | [`docs/04-modele-donnees.md`](docs/04-modele-donnees.md) | Modèle entité-association et spécification des tables |
 | [`docs/05-regles-de-gestion.md`](docs/05-regles-de-gestion.md) | RG-01 à RG-07 et cas de test |
 | [`docs/06-plan-de-recette.md`](docs/06-plan-de-recette.md) | Plan de tests et jeux de données |
+| [`docs/07-creation-des-tables.md`](docs/07-creation-des-tables.md) | Création des tables complémentaires, pas à pas |
 
 ## 4. Arborescence
 

@@ -170,8 +170,12 @@ Clés utilisées :
 
 | Colonne | Type | Contraintes |
 |---|---|---|
-| `Date` | Date (colonne principale) | obligatoire |
-| `Libelle` | Texte | obligatoire |
+| `Libelle` | Texte (colonne principale) | obligatoire |
+| `Date` | Date | obligatoire, unique |
+
+> Dataverse impose que la colonne principale soit de type texte : c'est
+> `Libelle`, pas `Date`. Le calcul RG-01 lit `Date`. Voir
+> [`07-creation-des-tables.md`](07-creation-des-tables.md) §3.2.
 
 Utilisée par RG-01 pour exclure les jours non ouvrés.
 
