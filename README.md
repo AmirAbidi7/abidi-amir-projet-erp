@@ -166,9 +166,9 @@ Voir [`al/README.md`](al/README.md) pour le détail des objets et des prérequis
 |---|---|
 | Analyse, modélisation, cahier des charges | Terminé |
 | Modèle de données Dataverse | Terminé |
-| Application canvas (5 écrans) | En cours |
-| Flux Power Automate (4) | À faire |
-| Extension AL | À faire |
+| Application canvas (5 écrans) | Spécifié — à construire dans Studio |
+| Flux Power Automate (4) | Spécifiés — à construire dans le portail |
+| Extension AL | Écrit — non compilé (aucun environnement BC) |
 | Rapport, support, vidéo | À faire |
 
 Le suivi détaillé se fait sur le tableau Kanban du dépôt
