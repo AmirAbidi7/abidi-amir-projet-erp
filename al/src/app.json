@@ -1,0 +1,22 @@
+{
+  "id": "7f3c1d92-4a8b-4e21-9c55-2b6f0d1e8a34",
+  "name": "Gestion des congés et absences",
+  "publisher": "Amir Abidi",
+  "version": "1.0.0.0",
+  "brief": "Demandes de congé, soldes et circuit de validation",
+  "description": "Extension Business Central du projet ERP individuel : droits à congé par exercice, demandes avec contrôles RG-01 à RG-07, circuit de validation N+1 puis RH, état des absences par service et page d'API OData pour la synchronisation avec Dataverse.",
+  "platform": "23.0.0.0",
+  "application": "23.0.0.0",
+  "idRanges": [
+    {
+      "from": 50100,
+      "to": 50149
+    }
+  ],
+  "runtime": "11.0",
+  "resourceExposurePolicy": {
+    "allowDebugging": true,
+    "allowDownloadingSource": true,
+    "includeSourceInSymbolFile": true
+  }
+}
