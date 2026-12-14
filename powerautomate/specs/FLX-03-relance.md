@@ -87,8 +87,7 @@ div(
   sub(
     ticks(utcNow()),
     ticks(coalesce(
-      item()?['new_derniereRelance'],
-      item()?['_new_datederniereaction_value'],   // si colonne calculée
+      item()?['new_derniererelance'],
       item()?['createdon']
     ))
   ),
@@ -144,7 +143,10 @@ sans attendre trois jours. **C'est la manipulation à faire en démonstration.**
 - la demande est annulée ou refusée : la colonne n'a plus de sens.
 
 Cette remise à zéro est faite par `FLX-02`, pas par `FLX-03` : c'est le flux qui
-change l'état qui sait qu'un cycle recommence.
+change l'état qui sait qu'un cycle recommence. Au même endroit, `FLX-02`
+renseigne `DerniereRelance` à `utcNow()` lors d'une validation N1 ou RH :
+c'est l'horodatage de référence du nouveau niveau, ce qui évite à `FLX-03`
+de relire l'historique pour chaque demande (étape 4a du déroulé).
 
 ## 7. Idempotence
 

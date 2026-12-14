@@ -4,6 +4,16 @@
 
 Les données sont **entièrement fictives**. Le domaine `demo.local` n'existe pas.
 
+> **Deux jeux de données, deux usages.** Ce document décrit le jeu **complet**
+> de la recette (31 scénarios, demandes D1 à D5 pré-chargées, fériés 2027,
+> Karim avec 5 jours en attente). Le
+> [`09-guide-de-construction.md`](09-guide-de-construction.md) §A.5 définit un
+> jeu **minimal de démonstration** : seuls les fériés 2026, un `JoursEnAttente`
+> cohérent avec les demandes réellement présentes (0 pour Karim), et une seule
+> demande pré-chargée (D1). Les deux jeux partagent employés, rôles et soldes ;
+> celui du guide est le sous-ensemble de celui-ci qui suffit à dérouler le
+> script de démonstration en huit minutes.
+
 ### 1.1 Employés
 
 | Email | Nom | Service | Manager | Suppléant | Entrée |

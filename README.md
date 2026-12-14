@@ -134,15 +134,17 @@ identiques — voir [`docs/09-guide-de-construction.md`](docs/09-guide-de-constr
 - Une licence Power Apps permettant les connecteurs premium (Dataverse).
 - Aucun composant Windows n'est nécessaire.
 
-### 6.2 Import de la solution Dataverse
+### 6.2 Construction puis export de la solution Dataverse
 
-1. Ouvrir `make.powerapps.com`, sélectionner l'environnement cible.
-2. **Solutions** → **Importer une solution** → sélectionner
-   `powerapps/solution/solution-conges.zip`.
-3. Vérifier la création des tables `DemandeConge`, `SoldeConge`, `Parametre`,
-   `Employe`, `Utilisateur`, `HistoriqueValidation`, `JourFerie`.
-4. Importer le jeu de données de démonstration (voir
-   [`docs/06-plan-de-recette.md`](docs/06-plan-de-recette.md)).
+Les tables se créent dans le portail, dans la solution du projet
+([`docs/09-guide-de-construction.md`](docs/09-guide-de-construction.md), porte A,
+et [`docs/07-creation-des-tables.md`](docs/07-creation-des-tables.md)). Une fois
+l'application et les flux construits, la solution s'exporte en un seul fichier
+(zip) qui sera déposé dans `powerapps/solution/` — procédure complète dans
+[`docs/08-export-import-solution.md`](docs/08-export-import-solution.md).
+L'import sur un autre environnement suit la même page ; le jeu de données de
+démonstration est décrit dans
+[`docs/06-plan-de-recette.md`](docs/06-plan-de-recette.md) §1.
 
 ### 6.3 Construction de l'application
 
@@ -152,20 +154,27 @@ l'ordre exact, les propriétés à copier et les valeurs de test. Une fois
 terminée, elle s'exporte en solution (voir
 [`docs/08-export-import-solution.md`](docs/08-export-import-solution.md)).
 
-### 6.4 Import des flux
+### 6.4 Construction des flux
 
-1. **Power Automate** → **Mes flux** → **Importer** →
-   `powerautomate/solution/solution-flux.zip`.
-2. Reconnecter les connexions (Dataverse, Approbations, Office 365 Outlook).
-3. Activer les quatre flux.
+`FLX-01` et `FLX-02` se construisent dans le portail Power Automate selon
+[`docs/09-guide-de-construction.md`](docs/09-guide-de-construction.md) (portes C
+et D) ; `FLX-03` et `FLX-04` suivent la porte F. Comme l'application, ils
+s'exportent ensuite dans la solution (zip déposé dans `powerautomate/solution/`
+après construction).
+
+Connexions requises : **Dataverse** (tous les flux) et le déclencheur
+**Power Apps (V2)** (`FLX-01`, `FLX-02`). L'action d'envoi de courriel de
+`FLX-03` exige une boîte aux lettres réelle : les comptes de démonstration
+(`@demo.local`) n'en ont pas, elle est donc désactivée en démonstration et la
+relance est tracée dans `HistoriqueValidation`.
 
 ### 6.5 Extension AL (mode cible)
 
-```bash
-cd al
-# compiler et publier vers un environnement Business Central
-altool publish --project . --environment <url> --tenant default
-```
+Ouvrir `al/src` dans VS Code (extension *AL Language*), se connecter à un
+environnement Business Central, puis *Ctrl+Shift+B* (compiler) et
+*AL: Publish* (déployer). Aucun environnement BC n'étant accessible depuis le
+tenant du projet, l'extension n'a pas encore été compilée — voir
+[`al/README.md`](al/README.md) §Compilation.
 
 Voir [`al/README.md`](al/README.md) pour le détail des objets et des prérequis.
 

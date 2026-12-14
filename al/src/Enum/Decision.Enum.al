@@ -23,4 +23,10 @@ enum 50103 "Décision"
     {
         Caption = 'Erreur';
     }
+    value(5; Soumise)
+    {
+        // Parité avec Dataverse : la soumission est journalisée à l'étape 0
+        // (voir FLX-01, étape « Historique »).
+        Caption = 'Soumise';
+    }
 }

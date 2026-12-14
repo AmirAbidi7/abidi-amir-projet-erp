@@ -107,9 +107,9 @@ reste donc exécutable sans ERP : il ne crée rien et ne met rien à jour, mais 
 étapes 3 et 4 tournent réellement et le compte rendu est produit.
 
 La bascule vers Business Central tient en une action : remplacer la lecture
-Dataverse par un appel HTTP à `/api/conges/v1.0/droits`, en conservant le même
-format de sortie (`Email`, `Annee`, `JoursAcquis`). C'est exactement la page
-d'API définie dans `/al` (`al/src/api/`).
+Dataverse par un appel HTTP à `/api/erpigl5/conges/v1.0/droits` (page
+`DroitsCongeAPI` de [`/al`](../../al/README.md)), en conservant le même format
+de sortie (`employeeNo`, `annee`, `joursAcquis`).
 
 ## 8. Idempotence
 

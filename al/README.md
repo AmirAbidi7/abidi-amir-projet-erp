@@ -21,7 +21,7 @@ aux deux modes de cohabiter.
 | 50100 | Enum | `"Type Congé"` | Annuel, Maladie, Sans solde, Récupération |
 | 50101 | Enum | `"Statut Demande"` | Brouillon → Soumise → Validée N1 → Validée RH, Refusée, Annulée |
 | 50102 | Enum | `"Rôle congé"` | Employé, Manager, RH |
-| 50103 | Enum | `"Décision"` | Validée, Refusée, Annulée, Relance, Erreur |
+| 50103 | Enum | `"Décision"` | Validée, Refusée, Annulée, Relance, Erreur, Soumise |
 | 50100 | Page | `"Soldes de congés"` | Consultation et ajustement RH |
 | 50101 | Page | `"Demandes de congé"` | Liste et décisions |
 | 50102 | Page | `"Droits congés API"` | Page d'API OData (`/api/erpigl5/conges/v1.0/droits`) |
@@ -81,15 +81,19 @@ RG-05 puis RG-04, dans cet ordre — du contrôle le moins coûteux au plus coû
 
 ## Compilation
 
-```bash
-cd al/src
-altool build
-```
+Il n'y a pas de compilateur AL en ligne de commande autonome : la compilation
+se fait dans **VS Code** avec l'extension *AL Language* :
 
-Prérequis : VS Code avec l'extension **AL Language**, et un fichier
-`.alpackages/` contenant les symboles de la plateforme (récupérés
-automatiquement à la première ouverture du dossier dans VS Code avec une
-connexion à un environnement, ou via `Download Symbols`).
+1. Ouvrir le dossier `al/src` dans VS Code.
+2. Se connecter à un environnement Business Central (action *AL: Go to
+   Business Central*, ou un fichier `launch.json`).
+3. *Ctrl+Shift+B* pour compiler, *AL: Publish* pour déployer dans
+   l'environnement connecté.
+
+Prérequis : un fichier `.alpackages/` contenant les symboles de la plateforme
+(récupérés automatiquement à la première connexion à un environnement, ou via
+*AL: Download Symbol*s). Aucun de ces prérequis n'est disponible sur une
+machine Linux sans environnement BC : c'est la limite documentée ci-dessous.
 
 > **Non compilé à ce jour.** Le code a été écrit et relu, mais aucun
 > environnement Business Central n'a pu être provisionné depuis le tenant du

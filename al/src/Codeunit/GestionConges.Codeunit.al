@@ -278,6 +278,10 @@ codeunit 50100 "Gestion congés"
         if TrouverSolde(Demande."Employee No.", Annee, Solde) then
             Solde.Reserver(Demande."Nb jours");
 
+        // Journalisation de la soumission (étape 0), comme FLX-01 en mode
+        // opérationnel : l'historique doit raconter toute la vie de la demande.
+        Historique.Journaliser(Demande."Entry No.", 0, Demande."Employee No.", "Décision"::Soumise, 'Soumission');
+
         Message := StrSubstNo(SoumissionOkMsg, Format(Demande."Nb jours"));
         exit(true);
     end;

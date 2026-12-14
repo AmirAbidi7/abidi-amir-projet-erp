@@ -166,6 +166,6 @@ powerautomate/
 │   ├── FLX-02-validation.md
 │   ├── FLX-03-relance.md
 │   └── FLX-04-synchronisation.md
-└── solution/
+└── solution/                (créé à l'export, après construction dans le portail)
     └── solution-flux.zip    Solution exportée, importable
 ```

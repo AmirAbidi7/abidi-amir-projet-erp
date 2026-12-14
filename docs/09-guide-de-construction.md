@@ -18,7 +18,7 @@ on peut s'arrêter là, montrer ce qui marche, et reprendre plus tard.
 | **C** | `FLX-01 Soumission` | 40 min | soumettre, voir les refus des règles |
 | **D** | `FLX-02 Circuit` | 30 min | valider N1 puis RH, voir le solde bouger |
 | **E** | Recette express | 20 min | démontrer le processus complet |
-| **F** | Reste du périmètre | 2 h+ | historique, soldes, relances, cloisonnement |
+| **F** | Reste du périmètre (F.1 à F.5) | ~3 h | historique, soldes, relances, synchronisation, cloisonnement |
 
 **Règle d'or :** ne jamais s'arrêter au milieu d'une porte. Une porte finie vaut
 mieux que deux portes à moitié. Si le temps manque, on s'arrête à la fin de D :
@@ -633,7 +633,7 @@ déroulante de l'action ou on bascule la case en expression.
 | # | Action | Réglage |
 |---|---|---|
 | 13 | Composer `NouveauStatut` | `if(equals(outputs('P_action'), 'ValidationN1'), 3, if(equals(outputs('P_action'), 'ValidationRH'), 4, if(startsWith(outputs('P_action'), 'Refus'), 5, 6)))` |
-| 14 | **Mettre à jour une ligne** `DemandeConge` | `Statut` = `outputs('NouveauStatut')`, `Commentaire` = `outputs('P_commentaire')` |
+| 14 | **Mettre à jour une ligne** `DemandeConge` | `Statut` = `outputs('NouveauStatut')`, `Commentaire` = `outputs('P_commentaire')`. Si `FLX-03` est installé (porte F.3) : sur `ValidationN1`/`ValidationRH`, ajouter `NbRelances` = 0 et `DerniereRelance` = `utcNow()` — le délai de relance du nouveau niveau démarre à la décision |
 | 15 | **Lister des lignes** `Soldes` | `new_employe eq '<demandeur>' and new_annee eq <année de DateDebut>` |
 | 16 | Composer `DeltaAttente` | `if(or(equals(outputs('P_action'), 'ValidationRH'), startsWith(outputs('P_action'), 'Refus')), neg(outputs('Demande')?['body']?['new_nbjours']), if(and(equals(outputs('P_action'), 'Annulation'), equals(outputs('Statut'), 2)), neg(outputs('Demande')?['body']?['new_nbjours']), 0))` |
 | 17 | Composer `DeltaPris` | `if(equals(outputs('P_action'), 'ValidationRH'), outputs('Demande')?['body']?['new_nbjours'], 0)` |
@@ -674,15 +674,275 @@ répare **avant** de répéter la suivante.
 
 ## Porte F — Après la démonstration
 
-Dans cet ordre, chacun indépendant :
+Cinq chantiers indépendants, dans cet ordre. Chacun se construit et se teste
+sans toucher aux précédents.
 
-1. **`scrMesDemandes`** — historique, détail, annulation (spec 03).
-2. **`scrSoldes`** — vue RH, ajustement avec motif (spec 05).
-3. **`FLX-03 Relance`** — récurrence quotidienne, `NbRelances`, escalade.
-4. **`FLX-04 Synchronisation`** — réconciliation des `JoursEnAttente`.
-5. **Cloisonnement** — rôles Dataverse, équipes, scénarios T-28 à T-31.
-6. **AL** — compilation si un environnement Business Central devient disponible.
-7. **Rapport, support, vidéo**.
+### F.1 `scrMesDemandes` — historique et annulation (~35 min)
+
+Insérer un écran vierge, le renommer `scrMesDemandes`. Sur `scrAccueil`,
+vérifier le bouton `btnMesDemandes` (`Text` = « Mes demandes »,
+`OnSelect` = `Navigate(scrMesDemandes, ScreenTransition.Fade)`) et seulement
+maintenant — l'écran existe — câbler `galDemandesEnCours.OnSelect`
+(`Set(locDemandeCourante, ThisItem); Navigate(scrMesDemandes, ScreenTransition.Fade)`) :
+avant création de l'écran, cette formule serait une erreur rouge permanente.
+
+| Contrôle | Type | Propriété | Valeur |
+|---|---|---|---|
+| `btnRetour` | Bouton | OnSelect | `Back()` |
+| `segStatut` | **Radio** | Items | `["Toutes", "En cours", "Validées", "Refusées"]` |
+| | | Default | `"Toutes"` |
+| | | OnChange | `Set(locFiltreStatut, segStatut.Selected.Value)` |
+| `galDemandes` | Galerie verticale | Items | formule ci-dessous |
+| `lblType` (galerie) | Étiquette | Text | `ThisItem.TypeConge.Value` |
+| `lblDates` | Étiquette | Text | `Text(ThisItem.DateDebut, "dd/mm/yyyy") & " → " & Text(ThisItem.DateFin, "dd/mm/yyyy")` |
+| `lblNbJours` | Étiquette | Text | `Text(ThisItem.NbJours, "0.0") & " j"` |
+| `lblStatut` | Étiquette | Text | `ThisItem.Statut.Value` |
+| `conDetail` | Conteneur vertical | Visible | `varDetailVisible` |
+| `lblDetailMotif` | Étiquette | Text | `locDemandeCourante.Motif` |
+| `lblDetailPeriode` | Étiquette | Text | mêmes dates que `lblDates`, sur `locDemandeCourante` |
+| `lblDetailCommentaire` | Étiquette | Text | spécification §3 |
+| `galHistorique` | Galerie verticale | Items | spécification §3 |
+| `lblHistDecision` (galerie) | Étiquette | Text | `ThisItem.Decision.Value & " · " & Text(ThisItem.DateDecision, "dd/mm/yyyy hh:mm")` |
+| `btnAnnuler` | Bouton | Visible | `!IsBlank(locDemandeCourante) && locDemandeCourante.Statut.Value in ["Brouillon", "Soumise"]` |
+| | | OnSelect | spécification §4 |
+
+```powerapps
+// galDemandes.Items
+SortByColumns(
+    Filter(
+        DemandesConges,
+        Demandeur = varEmailActif
+        && (
+            locFiltreStatut = "Toutes"
+            || (locFiltreStatut = "En cours"
+                && Statut.Value in ["Brouillon", "Soumise", "ValideeN1"])
+            || (locFiltreStatut = "Validées" && Statut.Value = "ValideeRH")
+            || (locFiltreStatut = "Refusées"
+                && Statut.Value in ["Refusee", "Annulee"])
+        )
+    ),
+    "DateDebut",
+    SortOrder.Descending
+)
+
+// galDemandes.OnSelect
+Set(locDemandeCourante, ThisItem);
+Set(varDetailVisible, true)
+
+// scrMesDemandes.OnVisible
+Set(locFiltreStatut, "Toutes");
+Set(varDetailVisible, false)
+```
+
+> **Piège.** Ne **pas** remettre `locDemandeCourante` à vide dans `OnVisible` :
+> `galDemandesEnCours.OnSelect` la renseigne **avant** `Navigate`, donc avant
+> le `OnVisible` de `scrMesDemandes` — le détail serait effacé à l'arrivée.
+> On réinitialise le filtre et la visibilité, jamais la sélection.
+
+**Contrôle de sortie.** Jean : sa demande validée apparaît sous « Validées »,
+l'historique montre les trois lignes (Soumise, Validation N1, Validation RH).
+Créer une demande, l'annuler depuis cet écran : statut Annulée, et le solde
+de Jean regagne les jours réservés.
+
+### F.2 `scrSoldes` — vue RH et ajustement (~40 min)
+
+Insérer un écran vierge `scrSoldes`. Sur `scrAccueil`, `btnSoldes.OnSelect` =
+`Navigate(scrSoldes, ScreenTransition.Fade)` (sa `Visible` vaut déjà
+`varEstRH`, porte B). Ajouter au `App.OnStart` existant :
+
+```powerapps
+ClearCollect(colAnnees, { Value: 2025 }, { Value: 2026 }, { Value: 2027 })
+```
+
+| Contrôle | Type | Propriété | Valeur |
+|---|---|---|---|
+| `btnRetour` | Bouton | OnSelect | `Back()` |
+| `lblTitre` | Étiquette | Text | `"Soldes — exercice " & drpAnnee.Selected.Value` |
+| `drpAnnee` | Liste déroulante | Items | `colAnnees` |
+| | | Default | `LookUp(colAnnees, Value = varAnneeCourante)` |
+| `drpService` | Liste déroulante | Items | `ForAll(Distinct(Employes, Service), { Value: Result })` |
+| `txtRecherche` | Zone de texte | | |
+| `galSoldes` | Galerie verticale | Items | projection, spécification §3 |
+| `lblEmploye` | Étiquette | Text | `ThisItem.NomComplet` |
+| `lblServiceEmploye` | Étiquette | Text | `ThisItem.Service` |
+| `lblAcquis` / `lblPris` / `lblEnAttente` / `lblDisponible` | Étiquettes | Text | `Text(ThisItem.Acquis, "0.0")` etc. ; disponible : spécification §3 |
+| `barDisponible` | Rectangle | Width | spécification §3 |
+| `conAjustement` | Conteneur vertical | Visible | `!IsBlank(galSoldes.Selected.Email)` |
+| `lblAjustEmploye` | Étiquette | Text | `galSoldes.Selected.NomComplet` |
+| `numNouveauxDroits` | **Number (moderne)** | Default | `galSoldes.Selected.Acquis` |
+| `lblEcart` | Étiquette | Text / Color | spécification §4 |
+| `txtMotifAjustement` | Zone de texte | Mode | Multiligne |
+| `btnEnregistrerAjustement` | Bouton | DisplayMode / OnSelect | spécification §4 |
+
+`numNouveauxDroits` doit être le contrôle **Number moderne** (Insérer →
+Contrôles modernes) : sa propriété `Value` est numérique. Avec un `TextInput`
+classique, `Value` est du texte et toutes les comparaisons de la
+spécification §4 échouent silencieusement.
+
+```powerapps
+// scrSoldes.OnVisible — garde de rôle (2ᵉ barrière, après le bouton masqué)
+If(
+    !varEstRH,
+    Notify("Cet écran est réservé aux ressources humaines.", NotificationType.Error);
+    Back()
+);
+
+// galSoldes.OnSelect
+Reset(txtMotifAjustement);
+Reset(numNouveauxDroits)
+```
+
+**Contrôle de sortie.** Nadia : 9 lignes pour 2026, Leila affichée à 2 jours
+(orange). Ajuster Jean 30 → 28 : écart −2,0, enregistré avec motif. Tenter
+15 alors que Jean a 14 pris + 0 attente après la démo : le bouton reste
+désactivé (garde `pris + attente`) — c'est le comportement attendu, pas un bug.
+
+### F.3 `FLX-03 Relance et escalade` (~45 min)
+
+Prérequis : appliquer d'abord la retouche de l'étape 14 de `FLX-02`
+(`NbRelances` = 0 et `DerniereRelance` = `utcNow()` sur une validation).
+Créer un flux **Planifié** (récurrence, tous les jours à 08:00), le nommer
+`FLX-03 Relance et escalade`. Spécification :
+[`../powerautomate/specs/FLX-03-relance.md`](../powerautomate/specs/FLX-03-relance.md).
+
+| # | Action | Réglage |
+|---|---|---|
+| 1 | **Lister des lignes** `Parametre` | `new_cle eq 'DelaiRelanceHeures'` → `ParamDelai` |
+| 2 | **Composer** `Delai` | `int(coalesce(first(outputs('ParamDelai')?['body/value'])?['new_valeur'], 48))` |
+| 3 | **Lister des lignes** `Parametre` | `new_cle eq 'NbRelancesMax'` → `ParamMax` |
+| 4 | **Composer** `NbMax` | `int(coalesce(first(outputs('ParamMax')?['body/value'])?['new_valeur'], 2))` |
+| 5 | **Lister des lignes** `DemandeConge` | `new_statut eq 2 or new_statut eq 3`, max 500 → `EnAttente` |
+| 6 | Initialiser `varRelances` / `varEscalades` / `varIgnorees` | entiers, 0 |
+
+Dans **Appliquer à chacun** `EnAttente` :
+
+| # | Action | Réglage |
+|---|---|---|
+| 7 | **Obtenir une ligne par ID** `DemandeConge` | ID = `item()?['new_demandecongeid']` (nom à vérifier, §B.7) → `DemandeRelue` |
+| 8 | **Composer** `Reference` | `coalesce(outputs('DemandeRelue')?['body']?['new_derniererelance'], outputs('DemandeRelue')?['body']?['createdon'])` |
+| 9 | **Composer** `Anciennete` | `div(sub(ticks(utcNow()), ticks(outputs('Reference'))), 36000000000)` |
+| 10 | **Composer** `NbRel` | `int(coalesce(outputs('DemandeRelue')?['body']?['new_nbrelances'], 0))` |
+| 11 | **Composer** `ValideurCourant` | `if(equals(outputs('DemandeRelue')?['body']?['new_statut'], 2), outputs('DemandeRelue')?['body']?['new_valideurn1'], 'RH')` |
+| 12 | **Condition** `DelaiDepasse` | `greaterOrEquals(outputs('Anciennete'), outputs('Delai'))` |
+
+Branche **oui** → **Condition** `EncoreDesRelances` :
+`less(outputs('NbRel'), outputs('NbMax'))`.
+
+- **Oui (relance)** :
+  1. **Mettre à jour une ligne** `DemandeConge` (ID de l'étape 7) :
+     `NbRelances` = `add(outputs('NbRel'), 1)`, `DerniereRelance` = `utcNow()`.
+  2. **Ajouter une ligne** `HistoriqueValidation` : demande = ID de l'étape 7,
+     `Etape` = `if(equals(outputs('DemandeRelue')?['body']?['new_statut'], 2), 1, 2)`,
+     `Decideur` = `outputs('ValideurCourant')`, `Decision` = Relance (4),
+     `DateDecision` = `utcNow()`,
+     `Commentaire` = `concat('Relance ', add(outputs('NbRel'), 1), '/', outputs('NbMax'))`.
+  3. **Incrémenter une variable** `varRelances` (+1).
+  4. *Courriel : action désactivée en démonstration (pas de boîte `@demo.local`).
+     La relance est tracée par l'étape 2 ; réactiver l'envoi le jour où les
+     comptes en ont une.*
+- **Non (escalade)** :
+  1. **Ajouter une ligne** `HistoriqueValidation` : mêmes champs, `Commentaire` =
+     `concat('Escalade RH après ', outputs('NbMax'), ' relance(s) sans décision. Valideur : ', outputs('ValideurCourant'))`.
+  2. **Incrémenter une variable** `varEscalades`.
+
+Branche **non** de `DelaiDepasse` : **Incrémenter une variable** `varIgnorees`.
+
+Après la boucle :
+
+| # | Action | Réglage |
+|---|---|---|
+| 13 | **Composer** `CompteRendu` | `concat('Relances : ', variables('varRelances'), ' · Escalades : ', variables('varEscalades'), ' · Ignorées : ', variables('varIgnorees'), ' · délai ', outputs('Delai'), ' h · max ', outputs('NbMax'))` |
+
+**Contrôle de sortie (démo du flux).** Passer `DelaiRelanceHeures` à `0` dans
+`Parametre`, exécuter le flux manuellement (*Exécuter*), relire la demande
+Soumise de Jean : `NbRelances` = 1, une ligne Relance dans l'historique.
+Exécuter encore : 2. Une troisième fois : escalade, aucune relance de plus.
+Remettre le délai à 48. C'est exactement la manipulation prévue par la
+spécification (§5) — trois exécutions manuelles tiennent lieu de six jours.
+
+### F.4 `FLX-04 Synchronisation des soldes` (~35 min)
+
+Flux **Planifié** (tous les jours à 06:00), nom `FLX-04 Synchronisation`.
+Spécification : [`../powerautomate/specs/FLX-04-synchronisation.md`](../powerautomate/specs/FLX-04-synchronisation.md).
+Mission 1 (droits depuis Business Central) : en démonstration, la source lue
+est Dataverse elle-même — l'action HTTP vers `/api/erpigl5/conges/v1.0/droits`
+n'est branchée que le jour où un environnement BC existe (voir §7 de la spec).
+La mission 2 (réparation du réservé) tourne réellement.
+
+| # | Action | Réglage |
+|---|---|---|
+| 1 | **Composer** `AnneeCourante` | `int(formatDateTime(utcNow(), 'yyyy'))` |
+| 2 | **Lister des lignes** `SoldeConge` | `new_annee eq @{outputs('AnneeCourante')}` → `Soldes` |
+| 3 | Initialiser `varCorrigees` / `varOK` / `varSomme` | entiers 0 ; `varSomme` flottant 0.0 |
+
+Dans **Appliquer à chacun** `Soldes` :
+
+| # | Action | Réglage |
+|---|---|---|
+| 4 | **Composer** `SoldeId` / `SoldeEmploye` / `SoldeAnnee` / `Constate` | `item()?['new_soldecongeid']` (nom à vérifier) / `item()?['new_employe']` / `item()?['new_annee']` / `item()?['new_joursenattente']` |
+| 5 | **Définir une variable** `varSomme` | 0 (remise à zéro à chaque solde) |
+| 6 | **Lister des lignes** `DemandeConge` | `new_demandeur eq '<SoldeEmploye>' and (new_statut eq 2 or new_statut eq 3)` → `Actives` |
+| 7 | **Filtrer un tableau** `AnneeOk` | de `Actives` → `equals(int(left(formatDateTime(item()?['new_datedebut'], 'yyyy-MM-dd'), 4)), outputs('SoldeAnnee'))` |
+| 8 | **Appliquer à chacun** `AnneeOk` | **Incrémenter une variable** `varSomme` par `item()?['new_nbjours']` |
+| 9 | **Condition** `Ecart` | `not(equals(outputs('Constate'), variables('varSomme')))` |
+
+Étape 7 : l'année de rattachement est celle de `DateDebut` (une demande posée
+en décembre pour janvier compte sur l'exercice suivant) — voir spec §5, y
+compris le piège des parenthèses dans le filtre de l'étape 6.
+
+Branche **oui** :
+1. **Mettre à jour une ligne** `SoldeConge` (ID = `outputs('SoldeId')`) :
+   `JoursEnAttente` = `variables('varSomme')`.
+2. **Incrémenter une variable** `varCorrigees`.
+3. **Composer** `EcartJournal` =
+   `concat('ECART ', outputs('SoldeEmploye'), ' ', outputs('SoldeAnnee'), ' attendu ', variables('varSomme'), ' constaté ', outputs('Constate'), ' (corrigé)')`.
+
+Branche **non** : **Incrémenter une variable** `varOK`.
+
+Après la boucle : **Composer** `CompteRendu` =
+`concat('Corrigées : ', variables('varCorrigees'), ' · Conforme : ', variables('varOK'))`.
+
+**Contrôle de sortie (T-27).** Modifier à la main `JoursEnAttente` de Jean
+(valeur 99) dans Dataverse, exécuter le flux manuellement : la valeur est
+rétablie à la somme réelle des demandes en cours, `varCorrigees` = 1. Exécuter
+une seconde fois : 0 correction. Le flux est idempotent par construction
+(spec §8).
+
+### F.5 Cloisonnement par rôles Dataverse (~30 min, administrateur requis)
+
+À faire **après** la démonstration : il exige un administrateur de
+l'environnement et des comptes réels — les comptes `@demo.local` ne peuvent
+pas porter de rôle de sécurité.
+
+1. Centre d'administration Power Platform → l'environnement → **Paramètres** →
+   **Sécurité** → **Rôles de sécurité** → *Nouveau*.
+2. Trois rôles, privilèges de **table** (le niveau organisation / unité /
+   utilisateur se règle par privilège) :
+
+| Rôle Dataverse | DemandeConge | SoldeConge | HistoriqueValidation | Employe / Parametre / JourFerie |
+|---|---|---|---|---|
+| Congés — Employé | Créer, Lire (propriétaire), Modifier (propriétaire) | Lire (propriétaire) | Lire (propriétaire) | Lire (organisation) |
+| Congés — Manager | Lire (organisation) | Lire (organisation) | Lire (organisation) | Lire (organisation) |
+| Congés — RH | Tous | Tous (+ Créer) | Créer, Lire | Tous |
+
+3. Affecter chaque rôle aux utilisateurs réels correspondants
+   (**Sécurité → Utilisateurs**).
+
+> **Limite à connaître avant de promettre.** Le niveau « propriétaire » de
+> Dataverse porte sur le champ *Propriétaire* de la ligne — or `DemandeConge`
+> identifie le demandeur par un **texte** (`Demandeur`), pas par une recherche
+> vers l'utilisateur. Avec un seul compte réel créateur, toutes les lignes
+> appartiennent au même propriétaire : le cloisonnement par ligne ne peut pas
+> s'appuyer dessus. C'est pour cette raison qu'il est différé (voir « Ce qui
+> n'est pas démontré ») et que l'application filtre déjà par `Demandeur =
+> varEmailActif`. Le rendre étanche exigerait soit une colonne de recherche
+> vers l'utilisateur système, soit des équipes avec des vues partagées —
+> chantier séparé, scénarios T-28 à T-31 du plan de recette.
+
+À la place du cloisonnement fin, la porte F livre donc : filtrage applicatif
+par identité (portes B et F.1), garde de rôle à l'ouverture de `scrSoldes`
+(F.2), et vérification d'autorité **côté flux** (`FLX-02`, porte D) — qui,
+celle-là, fonctionne même en mode démonstration.
 
 ---
 

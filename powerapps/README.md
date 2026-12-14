@@ -185,6 +185,6 @@ powerapps/
 │   ├── Src/            Écrans (.fx.yaml)
 │   ├── CanvasManifest.json
 │   └── Entropy/        (ignoré)
-└── solution/
+└── solution/            (créé à l'export — voir docs/08)
     └── solution-conges.zip
 ```
