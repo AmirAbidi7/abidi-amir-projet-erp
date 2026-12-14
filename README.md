@@ -84,6 +84,7 @@ comme source du cycle de vie),
 | [`docs/07-creation-des-tables.md`](docs/07-creation-des-tables.md) | Création des tables complémentaires, pas à pas |
 | [`docs/08-export-import-solution.md`](docs/08-export-import-solution.md) | Export, réimport et sauvegarde de la solution |
 | [`docs/09-guide-de-construction.md`](docs/09-guide-de-construction.md) | Ordre de construction, formules à copier, script de démonstration |
+| [`docs/10-guide-utilisateur.md`](docs/10-guide-utilisateur.md) | Manuel d'utilisation pour employés, managers et RH |
 
 ## 4. Arborescence
 
