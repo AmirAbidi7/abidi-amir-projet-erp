@@ -14,6 +14,19 @@ Un sixième écran, `scrParametres`, est réservé aux RH (seuils et délais). I
 livré si le temps le permet ; les paramètres restent modifiables dans Dataverse
 en attendant.
 
+## Spécifications détaillées
+
+Chaque écran est décrit dans son fichier : arborescence des contrôles, formules
+Power Fx complètes, points de vigilance.
+
+| Écran | Fichier |
+|---|---|
+| Accueil | [`screens/01-accueil.md`](screens/01-accueil.md) |
+| Nouvelle demande | [`screens/02-nouvelle-demande.md`](screens/02-nouvelle-demande.md) |
+| Mes demandes | [`screens/03-mes-demandes.md`](screens/03-mes-demandes.md) |
+| Validation | [`screens/04-validation.md`](screens/04-validation.md) |
+| Soldes | [`screens/05-soldes.md`](screens/05-soldes.md) |
+
 ## Conventions de nommage
 
 | Préfixe | Usage | Exemple |
