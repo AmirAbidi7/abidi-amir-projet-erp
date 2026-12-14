@@ -405,7 +405,23 @@ Les deux `OnSelect` appellent `'FLX-02 Circuit'.Run(id, action, varEmailActif, c
 — la signature complète est dans
 [`screens/04-validation.md`](../powerapps/screens/04-validation.md) §4.
 
-### B.7 Contrôle de sortie de porte
+### B.7 Quatre noms à vérifier dans les suggestions
+
+Les formules de ce dépôt écrivent `locDemande.DemandeCongeId`, `ValideurN1`,
+`HistoriquesValidation`. Ces noms viennent du modèle ; le portail peut les
+présenter autrement. Une fois, au début :
+
+| À vérifier | Où | Si différent |
+|---|---|---|
+| Champ d'identifiant de la demande | taper `locDemande.` et lire la liste | prendre celui proposé, l'identifiant est souvent le nom de la table |
+| Recherche de l'historique | table `HistoriqueValidation`, colonne `DemandeCongeId` | la renommer (voir doc 07) |
+| Noms de tables | volet **Données** | corriger le pluriel de la table, pas les cinq écrans |
+| `ValideurN1` | colonne de `DemandeConge` | renommer la colonne |
+
+Ne jamais taper un nom de colonne à l'aveugle : Power Apps accepte un nom
+inexistant jusqu'à l'exécution, et l'erreur apparaît alors au pire moment.
+
+### B.8 Contrôle de sortie de porte
 
 - [ ] L'application démarre sur `scrAccueil` sans erreur rouge.
 - [ ] Le nom de l'utilisateur simulé s'affiche, le solde aussi.
