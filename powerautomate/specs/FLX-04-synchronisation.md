@@ -76,14 +76,14 @@ Filter(
 En OData :
 
 ```text
-new_demandeur eq '<email>'
-and new_statut eq 2 or new_statut eq 3
+crdd2_demandeur eq '<email>'
+and crdd2_statut eq 2 or crdd2_statut eq 3
 ```
 
 > Attention aux parenthèses : `a eq 1 and b eq 2 or b eq 3` se lit
 > `(a et b) ou b`, ce qui ramènerait toutes les demandes `ValideeN1`, tous
 > demandeurs confondus. Écrire explicitement
-> `new_demandeur eq '<email>' and (new_statut eq 2 or new_statut eq 3)`.
+> `crdd2_demandeur eq '<email>' and (crdd2_statut eq 2 or crdd2_statut eq 3)`.
 
 L'année de rattachement est celle de `DateDebut`, pas celle de la soumission :
 une demande posée en décembre pour janvier se décompte sur l'exercice suivant.

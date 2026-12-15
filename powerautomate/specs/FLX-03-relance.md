@@ -75,7 +75,7 @@ relance part chez le manager pour une demande que les RH ont déjà reçue.
 ### Filtre OData de l'étape 2
 
 ```text
-$filter=new_statut eq 2 or new_statut eq 3
+$filter=crdd2_statut eq 2 or crdd2_statut eq 3
 ```
 
 (`2 = Soumise`, `3 = ValideeN1` — vérifier l'ordre des options du choix.)
@@ -87,7 +87,7 @@ div(
   sub(
     ticks(utcNow()),
     ticks(coalesce(
-      item()?['new_derniererelance'],
+      item()?['crdd2_derniererelance'],
       item()?['createdon']
     ))
   ),
@@ -102,7 +102,7 @@ div(
 ```text
 and(
   greaterOrEquals(int(outputs('Anciennete')), int(parameters('DelaiRelanceHeures'))),
-  less(int(coalesce(item()?['new_nbrelances'], 0)), int(parameters('NbRelancesMax')))
+  less(int(coalesce(item()?['crdd2_nbrelances'], 0)), int(parameters('NbRelancesMax')))
 )
 ```
 

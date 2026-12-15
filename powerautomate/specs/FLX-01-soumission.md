@@ -46,7 +46,7 @@ insuffisante » quand les deux sont faux.
 
 ## 3. Expressions des contrôles
 
-Les noms logiques ci-dessous supposent le préfixe d'éditeur `new_`. Adapter si le
+Les noms logiques ci-dessous supposent le préfixe d'éditeur `crdd2_`. Adapter si le
 préfixe diffère : *Tables* → nom logique, dans Power Apps.
 
 ### 3.1 RG-07 — antériorité de la date de début
@@ -66,7 +66,7 @@ and(
   or(
     not(equals(triggerBody()?['TypeConge']?['Value'], 'Maladie')),
     greaterOrEquals(
-      outputs('Obtenir_demande')?['body']?['new_datedebut'],
+      outputs('Obtenir_demande')?['body']?['crdd2_datedebut'],
       startOfDay(utcNow())
     )
   ),
@@ -76,7 +76,7 @@ and(
 
 Plus lisible en deux conditions successives : « type maladie ? » puis, dans
 chaque branche, le test de date. Le justificatif se contrôle sur la colonne de
-fichier : `not(empty(outputs('Obtenir_demande')?['body']?['new_justificatif']))`.
+fichier : `not(empty(outputs('Obtenir_demande')?['body']?['crdd2_justificatif']))`.
 
 En cas d'échec :
 
@@ -91,8 +91,8 @@ En cas d'échec :
 ```text
 // Lister les demandes actives du demandeur
 Filtre OData :
-  new_demandeur eq '<demandeur>'
-  and (new_statut eq 2 or new_statut eq 3 or new_statut eq 4)
+  crdd2_demandeur eq '<demandeur>'
+  and (crdd2_statut eq 2 or crdd2_statut eq 3 or crdd2_statut eq 4)
 ```
 
 Les valeurs numériques correspondent à l'ordre des options du choix `Statut` :
@@ -103,7 +103,7 @@ ordre différent décale tout le flux.
 ```text
 Conflit = longueur(
   filtrer(tableau, item =>
-    item.new_datedebut ≤ DateFin and DateDebut ≤ item.new_datefin
+    item.crdd2_datedebut ≤ DateFin and DateDebut ≤ item.crdd2_datefin
   )
 ) > 0
 ```
@@ -119,7 +119,7 @@ rien (cas 03-3 et 03-4).
 
 ```text
 Ligne de solde :
-  new_employe eq '<demandeur>' and new_annee eq <année de DateDebut>
+  crdd2_employe eq '<demandeur>' and crdd2_annee eq <année de DateDebut>
 ```
 
 ```text
@@ -143,15 +143,15 @@ C'est l'étape la plus lourde : elle justifie une boucle explicite.
 
 ```text
 1. Effectif      = longueur(filtrer(Employes,
-                     new_service eq '<service>' and new_actif))
+                     crdd2_service eq '<service>' and crdd2_actif))
 2. Seuil         = Parametre[CouvertureMinPourcent].Valeur
 3. Pour chaque jour j de DateDebut à DateFin :
    a. si j est samedi/dimanche ou jour férié → passer
    b. Absents = longueur(filtrer(DemandesConges,
-        new_statut eq 4                                  // Validée RH seulement
-        and new_demandeur ≠ '<demandeur>'
-        and new_datedebut ≤ j and j ≤ new_datefin
-        and new_demandeur dans les emails du service))
+        crdd2_statut eq 4                                  // Validée RH seulement
+        and crdd2_demandeur ≠ '<demandeur>'
+        and crdd2_datedebut ≤ j and j ≤ crdd2_datefin
+        and crdd2_demandeur dans les emails du service))
    c. Taux = (Effectif - (Absents + 1)) / Effectif * 100
    d. si Taux < Seuil → mémoriser j et sortir
 ```
@@ -159,7 +159,7 @@ C'est l'étape la plus lourde : elle justifie une boucle explicite.
 ```text
 // Génération des jours
 range(0, addDays(
-  outputs('Obtenir_demande')?['body']?['new_datefin'],
+  outputs('Obtenir_demande')?['body']?['crdd2_datefin'],
   1 - dayOfMonth(...)   // plus simple : voir ci-dessous
 ))
 ```
@@ -169,8 +169,8 @@ type tableau alimentée par un `Until`, ou utiliser :
 
 ```text
 range(0, int(subtract(
-  ticks(outputs('Obtenir_demande')?['body']?['new_datefin']),
-  ticks(outputs('Obtenir_demande')?['body']?['new_datedebut'])
+  ticks(outputs('Obtenir_demande')?['body']?['crdd2_datefin']),
+  ticks(outputs('Obtenir_demande')?['body']?['crdd2_datedebut'])
 )) / 864000000000 + 1)
 ```
 

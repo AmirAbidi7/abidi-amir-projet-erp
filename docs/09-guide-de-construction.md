@@ -33,7 +33,7 @@ c'est déjà le processus complet, trois rôles et cinq règles sur sept.
 1. Ouvrir <https://make.powerapps.com>, sélectionner l'environnement qui
    contient déjà `DemandeConge`.
 2. **Tables** → ouvrir `DemandeConge` → **Paramètres** : relever le **nom**
-   logique (par exemple `new_demandeconge`). Le préfixe (`new_`) est utilisé
+   logique (par exemple `crdd2_demandeconge`). Le préfixe (`crdd2_`) est utilisé
    dans les filtres OData des flux. S'il diffère, remplacer partout.
 
 ### A.2 Les quatre tables à créer
@@ -72,7 +72,7 @@ Colonnes, dans l'ordre :
 
 Les deux premières ne sont pas décoratives : `FLX-01` recalcule `NbJours` et
 doit connaître les demi-journées, sinon l'aperçu de l'écran et la valeur écrite
-en base divergent. Leur nom logique est `new_demidebut` et `new_demifin` — c'est
+en base divergent. Leur nom logique est `crdd2_demidebut` et `crdd2_demifin` — c'est
 celui qu'utilisent les expressions du flux.
 
 ### A.4 Vérifier les valeurs des choix
@@ -437,7 +437,7 @@ Créer le flux : <https://make.powerautomate.com> → **Créer** → **Flux
 instantané** → déclencheur **Power Apps (V2)** → une entrée **Texte**.
 Nommer le flux `FLX-01 Soumission`.
 
-Les noms logiques ci-dessous supposent le préfixe `new_`. Vérifier une fois,
+Les noms logiques ci-dessous supposent le préfixe `crdd2_`. Vérifier une fois,
 puis remplacer si nécessaire. **Insérer les jetons du déclencheur avec le
 sélecteur de contenu dynamique** : les clés internes (`text`, `text_1`) ne sont
 pas stables.
@@ -450,27 +450,27 @@ pas stables.
 | 4 | **Obtenir une ligne par ID** `DemandeConge` | ID = jeton `demandeId` → renommer `Demande` |
 | 5 | **Lister des lignes** `Employe` | filtre ci-dessous, nombre max 1 → `Employe` |
 | 6 | Composer `EmployeCourant` | `first(outputs('Employe')?['body/value'])` |
-| 7 | Composer `Debut` / `Fin` | `outputs('Demande')?['body']?['new_datedebut']` (idem `new_datefin`) |
-| 8 | Composer `DateMin` | `if(equals(outputs('Demande')?['body']?['new_typeconge'], 2), formatDateTime(addDays(utcNow(), -5), 'yyyy-MM-dd'), formatDateTime(utcNow(), 'yyyy-MM-dd'))` |
+| 7 | Composer `Debut` / `Fin` | `outputs('Demande')?['body']?['crdd2_datedebut']` (idem `crdd2_datefin`) |
+| 8 | Composer `DateMin` | `if(equals(outputs('Demande')?['body']?['crdd2_typeconge'], 2), formatDateTime(addDays(utcNow(), -5), 'yyyy-MM-dd'), formatDateTime(utcNow(), 'yyyy-MM-dd'))` |
 | 9 | **Condition** `RG-07 date` | `less(formatDateTime(outputs('Debut'), 'yyyy-MM-dd'), outputs('DateMin'))` → oui : `varMessage` = message, `varRegle` = `RG-07` |
-| 10 | **Condition** `RG-07 justificatif` | `and(equals(outputs('Demande')?['body']?['new_typeconge'], 2), empty(outputs('Demande')?['body']?['new_justificatif']))` → oui : idem |
+| 10 | **Condition** `RG-07 justificatif` | `and(equals(outputs('Demande')?['body']?['crdd2_typeconge'], 2), empty(outputs('Demande')?['body']?['crdd2_justificatif']))` → oui : idem |
 | 11 | **Lister des lignes** `JourFerie` | sans filtre → `Feries` |
-| 12 | **Sélectionner** `FeriesTexte` | de `Feries` → `formatDateTime(item()?['new_date'], 'yyyy-MM-dd')` |
+| 12 | **Sélectionner** `FeriesTexte` | de `Feries` → `formatDateTime(item()?['crdd2_date'], 'yyyy-MM-dd')` |
 | 13 | Composer `Jours` | `range(0, add(div(sub(ticks(outputs('Fin')), ticks(outputs('Debut'))), 864000000000), 1))` |
 | 14 | **Sélectionner** `JoursOuvres` | de `Jours` → `if(and(greaterOrEquals(dayOfWeek(addDays(outputs('Debut'), item())), 1), lessOrEquals(dayOfWeek(addDays(outputs('Debut'), item())), 5)), formatDateTime(addDays(outputs('Debut'), item()), 'yyyy-MM-dd'), null)` |
 | 15 | **Filtrer un tableau** `JoursRetenus` | de `JoursOuvres` → `and(not(equals(item(), null)), not(contains(body('FeriesTexte'), item())))` |
-| 16 | Composer `NbJours` | `max(0.5, sub(length(body('JoursRetenus')), add(if(equals(outputs('Demande')?['body']?['new_demidebut'], true), 0.5, 0), if(equals(outputs('Demande')?['body']?['new_demifin'], true), 0.5, 0))))` |
+| 16 | Composer `NbJours` | `max(0.5, sub(length(body('JoursRetenus')), add(if(equals(outputs('Demande')?['body']?['crdd2_demidebut'], true), 0.5, 0), if(equals(outputs('Demande')?['body']?['crdd2_demifin'], true), 0.5, 0))))` |
 | 17 | **Condition** `RG-01 positif` | `lessOrEquals(outputs('NbJours'), 0)` → oui : `varMessage` = « La période ne contient aucun jour ouvré. », `varRegle` = `RG-01` |
 | 18 | **Lister des lignes** `Actives` | filtre RG-03 ci-dessous, 100 lignes |
-| 19 | **Condition** `RG-03 chevauchement` | `greater(length(outputs('Actives')?['body/value']), 0)` → oui : message citant `new_datedebut` / `new_datefin` du premier élément, `varRegle` = `RG-03` |
-| 20 | **Lister des lignes** `Soldes` | `new_employe eq '<demandeur>' and new_annee eq <année>` → `Soldes` |
-| 21 | Composer `Disponible` | `if(empty(outputs('Soldes')?['body/value']), 0, sub(sub(first(outputs('Soldes')?['body/value'])?['new_joursacquis'], first(outputs('Soldes')?['body/value'])?['new_jourpris']), first(outputs('Soldes')?['body/value'])?['new_joursenattente']))` |
+| 19 | **Condition** `RG-03 chevauchement` | `greater(length(outputs('Actives')?['body/value']), 0)` → oui : message citant `crdd2_datedebut` / `crdd2_datefin` du premier élément, `varRegle` = `RG-03` |
+| 20 | **Lister des lignes** `Soldes` | `crdd2_employe eq '<demandeur>' and crdd2_annee eq <année>` → `Soldes` |
+| 21 | Composer `Disponible` | `if(empty(outputs('Soldes')?['body/value']), 0, sub(sub(first(outputs('Soldes')?['body/value'])?['crdd2_joursacquis'], first(outputs('Soldes')?['body/value'])?['crdd2_jourpris']), first(outputs('Soldes')?['body/value'])?['crdd2_joursenattente']))` |
 | 22 | **Condition** `RG-02` | `or(empty(outputs('Soldes')?['body/value']), greater(outputs('NbJours'), outputs('Disponible')))` → oui : message (deux variantes : aucun droit / insuffisant, avec `formatNumber(...)`), `varRegle` = `RG-02` |
-| 23 | **Lister des lignes** `Parametres` | `new_cle eq 'CouvertureMinPourcent'` |
-| 24 | Composer `Seuil` | `first(outputs('Parametres')?['body/value'])?['new_valeur']` |
-| 25 | **Lister des lignes** `Effectif` | `new_service eq '<service>' and new_actif eq true` → `Effectif` |
+| 23 | **Lister des lignes** `Parametres` | `crdd2_cle eq 'CouvertureMinPourcent'` |
+| 24 | Composer `Seuil` | `first(outputs('Parametres')?['body/value'])?['crdd2_valeur']` |
+| 25 | **Lister des lignes** `Effectif` | `crdd2_service eq '<service>' and crdd2_actif eq true` → `Effectif` |
 | 26 | Composer `EffectifNb` | `length(outputs('Effectif')?['body/value'])` |
-| 27 | **Sélectionner** `EmailsService` | de `Effectif` → `concat('new_demandeur eq ''', item()?['new_email'], '''')` |
+| 27 | **Sélectionner** `EmailsService` | de `Effectif` → `concat('crdd2_demandeur eq ''', item()?['crdd2_email'], '''')` |
 | 28 | Composer `ClauseEmails` | `concat('(', join(body('EmailsService'), ' or '), ')')` |
 | 29 | **Appliquer à chacun** `Jours` | → conditions, lecture et test ci-dessous |
 
@@ -482,9 +482,9 @@ Condition « message vide »      : empty(variables('varMessage'))
                                        lessOrEquals(dayOfWeek(addDays(outputs('Debut'), item())),5))
     Condition « pas férié »     : not(contains(body('FeriesTexte'),
                                        formatDateTime(addDays(outputs('Debut'), item()), 'yyyy-MM-dd')))
-      Lister des lignes `Absents` : new_statut eq 4
-                                    and new_datedebut le '<jour>'
-                                    and new_datefin ge '<jour>'
+      Lister des lignes `Absents` : crdd2_statut eq 4
+                                    and crdd2_datedebut le '<jour>'
+                                    and crdd2_datefin ge '<jour>'
                                     and <ClauseEmails>
       Condition « couverture »  : less(
                                      div(mul(sub(outputs('EffectifNb'), add(length(outputs('Absents')?['body/value']), 1)), 100),
@@ -503,9 +503,9 @@ Suite, hors boucle :
 
 | # | Action | Réglage |
 |---|---|---|
-| 30 | **Lister des lignes** `AbsenceManager` | `new_demandeur eq '<manager>' and new_statut eq 4 and new_datedebut le '<fin>' and new_datefin ge '<debut>'` |
-| 31 | Composer `Valideur` | `if(empty(outputs('EmployeCourant')?['new_manageremail']), 'RH', if(greater(length(outputs('AbsenceManager')?['body/value']), 0), if(empty(outputs('EmployeCourant')?['new_suppleantemail']), 'RH', outputs('EmployeCourant')?['new_suppleantemail']), outputs('EmployeCourant')?['new_manageremail']))` |
-| 32 | Composer `ValideurFinal` | `if(equals(outputs('Valideur'), outputs('Demande')?['body']?['new_demandeur']), 'RH', outputs('Valideur'))` |
+| 30 | **Lister des lignes** `AbsenceManager` | `crdd2_demandeur eq '<manager>' and crdd2_statut eq 4 and crdd2_datedebut le '<fin>' and crdd2_datefin ge '<debut>'` |
+| 31 | Composer `Valideur` | `if(empty(outputs('EmployeCourant')?['crdd2_manageremail']), 'RH', if(greater(length(outputs('AbsenceManager')?['body/value']), 0), if(empty(outputs('EmployeCourant')?['crdd2_suppleantemail']), 'RH', outputs('EmployeCourant')?['crdd2_suppleantemail']), outputs('EmployeCourant')?['crdd2_manageremail']))` |
+| 32 | Composer `ValideurFinal` | `if(equals(outputs('Valideur'), outputs('Demande')?['body']?['crdd2_demandeur']), 'RH', outputs('Valideur'))` |
 | 33 | **Condition** `Aucune erreur` | `empty(variables('varMessage'))` |
 
 Branche **oui** (l'ordre des écritures compte) :
@@ -518,7 +518,7 @@ Branche **oui** (l'ordre des écritures compte) :
 1. **Mettre à jour une ligne** `DemandeConge` : `Statut` = Soumise,
    `ValideurN1` = `outputs('ValideurFinal')`, `NbJours` = `outputs('NbJours')`.
 2. **Mettre à jour une ligne** `SoldeConge` : `JoursEnAttente` =
-   `add(first(outputs('Soldes')?['body/value'])?['new_joursenattente'], outputs('NbJours'))`.
+   `add(first(outputs('Soldes')?['body/value'])?['crdd2_joursenattente'], outputs('NbJours'))`.
 3. **Ajouter une ligne** `HistoriqueValidation` : demande liée via le
    sélecteur, `Etape` = 0, `Decideur` = demandeur, `Decision` = Soumise,
    `DateDecision` = `utcNow()`, `Commentaire` = `"Soumission"`.
@@ -537,17 +537,17 @@ Filtres OData à copier :
 
 ```text
 // Employe du demandeur
-new_email eq '<demandeur>'
+crdd2_email eq '<demandeur>'
 
 // RG-03 — demandes actives qui chevauchent
-new_demandeur eq '<demandeur>'
-and new_demandecongeid ne <identifiant de la demande>
-and (new_statut eq 2 or new_statut eq 3 or new_statut eq 4)
-and new_datedebut le '<fin>'
-and new_datefin ge '<debut>'
+crdd2_demandeur eq '<demandeur>'
+and crdd2_demandecongeid ne <identifiant de la demande>
+and (crdd2_statut eq 2 or crdd2_statut eq 3 or crdd2_statut eq 4)
+and crdd2_datedebut le '<fin>'
+and crdd2_datefin ge '<debut>'
 ```
 
-Le nom de la clé primaire (`new_demandecongeid`) se lit dans `DemandeConge` →
+Le nom de la clé primaire (`crdd2_demandecongeid`) se lit dans `DemandeConge` →
 **Colonnes** → colonne `DemandeConge`. Si le filtre est refusé, retirer la
 clause `ne` : le test de chevauchement porte alors aussi sur la demande
 elle-même, qui est encore en `Brouillon` et donc exclue par le filtre de statut.
@@ -578,10 +578,10 @@ Même déclencheur, **quatre** entrées texte : `demandeId`, `action`, `appelant
 | 3 | Composer `P_appelant` | jeton `appelant` |
 | 4 | Composer `P_commentaire` | jeton `commentaire` |
 | 5 | **Obtenir une ligne par ID** `DemandeConge` | jeton `demandeId` → `Demande` |
-| 6 | Composer `Statut` | `outputs('Demande')?['body']?['new_statut']` |
+| 6 | Composer `Statut` | `outputs('Demande')?['body']?['crdd2_statut']` |
 | 7 | Composer `TransitionOk` | voir ci-dessous |
-| 8 | **Lister des lignes** `Utilisateur` | `new_email eq '@{outputs('P_appelant')}'` → `Utilisateur` |
-| 9 | Composer `RoleAppelant` | `if(empty(outputs('Utilisateur')?['body/value']), 0, first(outputs('Utilisateur')?['body/value'])?['new_role'])` |
+| 8 | **Lister des lignes** `Utilisateur` | `crdd2_email eq '@{outputs('P_appelant')}'` → `Utilisateur` |
+| 9 | Composer `RoleAppelant` | `if(empty(outputs('Utilisateur')?['body/value']), 0, first(outputs('Utilisateur')?['body/value'])?['crdd2_role'])` |
 | 10 | Composer `Autorise` | voir ci-dessous |
 | 11 | Composer `RefusSansMotif` | `and(startsWith(outputs('P_action'), 'Refus'), empty(trim(outputs('P_commentaire'))))` |
 | 12 | **Condition** `Décision valide` | `and(outputs('TransitionOk'), outputs('Autorise'), not(outputs('RefusSansMotif')))` |
@@ -603,14 +603,14 @@ or(
 Autorise =
 or(
   and(or(equals(outputs('P_action'), 'ValidationN1'), equals(outputs('P_action'), 'RefusN1')),
-      or(equals(outputs('P_appelant'), outputs('Demande')?['body']?['new_valideurn1']),
-         and(equals(outputs('Demande')?['body']?['new_valideurn1'], 'RH'),
+      or(equals(outputs('P_appelant'), outputs('Demande')?['body']?['crdd2_valideurn1']),
+         and(equals(outputs('Demande')?['body']?['crdd2_valideurn1'], 'RH'),
              equals(outputs('RoleAppelant'), 3)))),
   and(or(equals(outputs('P_action'), 'ValidationRH'), equals(outputs('P_action'), 'RefusRH')),
       equals(outputs('RoleAppelant'), 3)),
   and(equals(outputs('P_action'), 'Annulation'),
       or(and(lessOrEquals(outputs('Statut'), 2),
-             equals(outputs('P_appelant'), outputs('Demande')?['body']?['new_demandeur'])),
+             equals(outputs('P_appelant'), outputs('Demande')?['body']?['crdd2_demandeur'])),
          and(equals(outputs('Statut'), 3), equals(outputs('RoleAppelant'), 3))))
 )
 ```
@@ -620,7 +620,7 @@ Branche **non** — un seul message, choisi dans cet ordre :
 ```text
 if(not(outputs('TransitionOk')),
    concat('Action ', outputs('P_action'), ' impossible : la demande est à l''état ',
-          outputs('Demande')?['body']?['new_statut@OData.Community.Display.V1.FormattedValue'], '.'),
+          outputs('Demande')?['body']?['crdd2_statut@OData.Community.Display.V1.FormattedValue'], '.'),
    if(not(outputs('Autorise')),
       'Vous n''êtes pas le valideur désigné de cette demande.',
       'Un motif est obligatoire pour refuser.'))
@@ -634,15 +634,15 @@ déroulante de l'action ou on bascule la case en expression.
 |---|---|---|
 | 13 | Composer `NouveauStatut` | `if(equals(outputs('P_action'), 'ValidationN1'), 3, if(equals(outputs('P_action'), 'ValidationRH'), 4, if(startsWith(outputs('P_action'), 'Refus'), 5, 6)))` |
 | 14 | **Mettre à jour une ligne** `DemandeConge` | `Statut` = `outputs('NouveauStatut')`, `Commentaire` = `outputs('P_commentaire')`. Si `FLX-03` est installé (porte F.3) : sur `ValidationN1`/`ValidationRH`, ajouter `NbRelances` = 0 et `DerniereRelance` = `utcNow()` — le délai de relance du nouveau niveau démarre à la décision |
-| 15 | **Lister des lignes** `Soldes` | `new_employe eq '<demandeur>' and new_annee eq <année de DateDebut>` |
-| 16 | Composer `DeltaAttente` | `if(or(equals(outputs('P_action'), 'ValidationRH'), startsWith(outputs('P_action'), 'Refus')), neg(outputs('Demande')?['body']?['new_nbjours']), if(and(equals(outputs('P_action'), 'Annulation'), equals(outputs('Statut'), 2)), neg(outputs('Demande')?['body']?['new_nbjours']), 0))` |
-| 17 | Composer `DeltaPris` | `if(equals(outputs('P_action'), 'ValidationRH'), outputs('Demande')?['body']?['new_nbjours'], 0)` |
-| 18 | **Mettre à jour une ligne** `SoldeConge` | `JoursEnAttente` = `add(first(outputs('Soldes')?['body/value'])?['new_joursenattente'], outputs('DeltaAttente'))`, `JoursPris` = `add(first(outputs('Soldes')?['body/value'])?['new_jourpris'], outputs('DeltaPris'))` |
+| 15 | **Lister des lignes** `Soldes` | `crdd2_employe eq '<demandeur>' and crdd2_annee eq <année de DateDebut>` |
+| 16 | Composer `DeltaAttente` | `if(or(equals(outputs('P_action'), 'ValidationRH'), startsWith(outputs('P_action'), 'Refus')), neg(outputs('Demande')?['body']?['crdd2_nbjours']), if(and(equals(outputs('P_action'), 'Annulation'), equals(outputs('Statut'), 2)), neg(outputs('Demande')?['body']?['crdd2_nbjours']), 0))` |
+| 17 | Composer `DeltaPris` | `if(equals(outputs('P_action'), 'ValidationRH'), outputs('Demande')?['body']?['crdd2_nbjours'], 0)` |
+| 18 | **Mettre à jour une ligne** `SoldeConge` | `JoursEnAttente` = `add(first(outputs('Soldes')?['body/value'])?['crdd2_joursenattente'], outputs('DeltaAttente'))`, `JoursPris` = `add(first(outputs('Soldes')?['body/value'])?['crdd2_jourpris'], outputs('DeltaPris'))` |
 | 19 | **Ajouter une ligne** `HistoriqueValidation` | `Etape` = `if(equals(outputs('P_action'), 'ValidationN1'), 1, if(equals(outputs('P_action'), 'ValidationRH'), 2, if(equals(outputs('P_action'), 'Annulation'), 0, 1)))`, `Decision` = `if(startsWith(outputs('P_action'), 'Refus'), Refusee, if(equals(outputs('P_action'), 'Annulation'), Annulee, Validee))`, `Decideur` = `outputs('P_appelant')` |
 | 20 | **Répondre à Power Apps ou au flux** | `succes` = true, `message` = `concat('Décision enregistrée : ', outputs('P_action'))`, `demande` = sortie de l'étape 14 |
 
 > **Garde-fou.** Avant l'étape 18, ajouter une condition
-> `greaterOrEquals(first(outputs('Soldes')?['body/value'])?['new_joursenattente'], neg(outputs('DeltaAttente')))`.
+> `greaterOrEquals(first(outputs('Soldes')?['body/value'])?['crdd2_joursenattente'], neg(outputs('DeltaAttente')))`.
 > Si elle est fausse, la demande et le solde ont divergé : ne pas écrire, et
 > renvoyer « Solde incohérent, prévenez les RH. » Mieux vaut un refus qu'un
 > solde négatif.
@@ -807,22 +807,22 @@ Créer un flux **Planifié** (récurrence, tous les jours à 08:00), le nommer
 
 | # | Action | Réglage |
 |---|---|---|
-| 1 | **Lister des lignes** `Parametre` | `new_cle eq 'DelaiRelanceHeures'` → `ParamDelai` |
-| 2 | **Composer** `Delai` | `int(coalesce(first(outputs('ParamDelai')?['body/value'])?['new_valeur'], 48))` |
-| 3 | **Lister des lignes** `Parametre` | `new_cle eq 'NbRelancesMax'` → `ParamMax` |
-| 4 | **Composer** `NbMax` | `int(coalesce(first(outputs('ParamMax')?['body/value'])?['new_valeur'], 2))` |
-| 5 | **Lister des lignes** `DemandeConge` | `new_statut eq 2 or new_statut eq 3`, max 500 → `EnAttente` |
+| 1 | **Lister des lignes** `Parametre` | `crdd2_cle eq 'DelaiRelanceHeures'` → `ParamDelai` |
+| 2 | **Composer** `Delai` | `int(coalesce(first(outputs('ParamDelai')?['body/value'])?['crdd2_valeur'], 48))` |
+| 3 | **Lister des lignes** `Parametre` | `crdd2_cle eq 'NbRelancesMax'` → `ParamMax` |
+| 4 | **Composer** `NbMax` | `int(coalesce(first(outputs('ParamMax')?['body/value'])?['crdd2_valeur'], 2))` |
+| 5 | **Lister des lignes** `DemandeConge` | `crdd2_statut eq 2 or crdd2_statut eq 3`, max 500 → `EnAttente` |
 | 6 | Initialiser `varRelances` / `varEscalades` / `varIgnorees` | entiers, 0 |
 
 Dans **Appliquer à chacun** `EnAttente` :
 
 | # | Action | Réglage |
 |---|---|---|
-| 7 | **Obtenir une ligne par ID** `DemandeConge` | ID = `item()?['new_demandecongeid']` (nom à vérifier, §B.7) → `DemandeRelue` |
-| 8 | **Composer** `Reference` | `coalesce(outputs('DemandeRelue')?['body']?['new_derniererelance'], outputs('DemandeRelue')?['body']?['createdon'])` |
+| 7 | **Obtenir une ligne par ID** `DemandeConge` | ID = `item()?['crdd2_demandecongeid']` (nom à vérifier, §B.7) → `DemandeRelue` |
+| 8 | **Composer** `Reference` | `coalesce(outputs('DemandeRelue')?['body']?['crdd2_derniererelance'], outputs('DemandeRelue')?['body']?['createdon'])` |
 | 9 | **Composer** `Anciennete` | `div(sub(ticks(utcNow()), ticks(outputs('Reference'))), 36000000000)` |
-| 10 | **Composer** `NbRel` | `int(coalesce(outputs('DemandeRelue')?['body']?['new_nbrelances'], 0))` |
-| 11 | **Composer** `ValideurCourant` | `if(equals(outputs('DemandeRelue')?['body']?['new_statut'], 2), outputs('DemandeRelue')?['body']?['new_valideurn1'], 'RH')` |
+| 10 | **Composer** `NbRel` | `int(coalesce(outputs('DemandeRelue')?['body']?['crdd2_nbrelances'], 0))` |
+| 11 | **Composer** `ValideurCourant` | `if(equals(outputs('DemandeRelue')?['body']?['crdd2_statut'], 2), outputs('DemandeRelue')?['body']?['crdd2_valideurn1'], 'RH')` |
 | 12 | **Condition** `DelaiDepasse` | `greaterOrEquals(outputs('Anciennete'), outputs('Delai'))` |
 
 Branche **oui** → **Condition** `EncoreDesRelances` :
@@ -832,7 +832,7 @@ Branche **oui** → **Condition** `EncoreDesRelances` :
   1. **Mettre à jour une ligne** `DemandeConge` (ID de l'étape 7) :
      `NbRelances` = `add(outputs('NbRel'), 1)`, `DerniereRelance` = `utcNow()`.
   2. **Ajouter une ligne** `HistoriqueValidation` : demande = ID de l'étape 7,
-     `Etape` = `if(equals(outputs('DemandeRelue')?['body']?['new_statut'], 2), 1, 2)`,
+     `Etape` = `if(equals(outputs('DemandeRelue')?['body']?['crdd2_statut'], 2), 1, 2)`,
      `Decideur` = `outputs('ValideurCourant')`, `Decision` = Relance (4),
      `DateDecision` = `utcNow()`,
      `Commentaire` = `concat('Relance ', add(outputs('NbRel'), 1), '/', outputs('NbMax'))`.
@@ -872,18 +872,18 @@ La mission 2 (réparation du réservé) tourne réellement.
 | # | Action | Réglage |
 |---|---|---|
 | 1 | **Composer** `AnneeCourante` | `int(formatDateTime(utcNow(), 'yyyy'))` |
-| 2 | **Lister des lignes** `SoldeConge` | `new_annee eq @{outputs('AnneeCourante')}` → `Soldes` |
+| 2 | **Lister des lignes** `SoldeConge` | `crdd2_annee eq @{outputs('AnneeCourante')}` → `Soldes` |
 | 3 | Initialiser `varCorrigees` / `varOK` / `varSomme` | entiers 0 ; `varSomme` flottant 0.0 |
 
 Dans **Appliquer à chacun** `Soldes` :
 
 | # | Action | Réglage |
 |---|---|---|
-| 4 | **Composer** `SoldeId` / `SoldeEmploye` / `SoldeAnnee` / `Constate` | `item()?['new_soldecongeid']` (nom à vérifier) / `item()?['new_employe']` / `item()?['new_annee']` / `item()?['new_joursenattente']` |
+| 4 | **Composer** `SoldeId` / `SoldeEmploye` / `SoldeAnnee` / `Constate` | `item()?['crdd2_soldecongeid']` (nom à vérifier) / `item()?['crdd2_employe']` / `item()?['crdd2_annee']` / `item()?['crdd2_joursenattente']` |
 | 5 | **Définir une variable** `varSomme` | 0 (remise à zéro à chaque solde) |
-| 6 | **Lister des lignes** `DemandeConge` | `new_demandeur eq '<SoldeEmploye>' and (new_statut eq 2 or new_statut eq 3)` → `Actives` |
-| 7 | **Filtrer un tableau** `AnneeOk` | de `Actives` → `equals(int(left(formatDateTime(item()?['new_datedebut'], 'yyyy-MM-dd'), 4)), outputs('SoldeAnnee'))` |
-| 8 | **Appliquer à chacun** `AnneeOk` | **Incrémenter une variable** `varSomme` par `item()?['new_nbjours']` |
+| 6 | **Lister des lignes** `DemandeConge` | `crdd2_demandeur eq '<SoldeEmploye>' and (crdd2_statut eq 2 or crdd2_statut eq 3)` → `Actives` |
+| 7 | **Filtrer un tableau** `AnneeOk` | de `Actives` → `equals(int(left(formatDateTime(item()?['crdd2_datedebut'], 'yyyy-MM-dd'), 4)), outputs('SoldeAnnee'))` |
+| 8 | **Appliquer à chacun** `AnneeOk` | **Incrémenter une variable** `varSomme` par `item()?['crdd2_nbjours']` |
 | 9 | **Condition** `Ecart` | `not(equals(outputs('Constate'), variables('varSomme')))` |
 
 Étape 7 : l'année de rattachement est celle de `DateDebut` (une demande posée
