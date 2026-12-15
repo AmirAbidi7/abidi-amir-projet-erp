@@ -13,7 +13,7 @@ et ce qu'il lui restera. Le flux revérifie tout : l'écran prévient, il ne dé
 scrNouvelleDemande (Screen)
 ├── conEnTete
 │   ├── btnRetour
-│   └── lblTitre              "Nouvelle demande"
+│   └── lblTitreDemande              "Nouvelle demande"
 ├── frmDemande (VerticalContainer)
 │   ├── drpTypeConge
 │   ├── conDebut
@@ -133,7 +133,7 @@ empêche le double clic pendant l'appel du flux.
 
 ```powerapps
 Set(locEnvoiEnCours, true);
-Set(lblErreur.Visible, false);
+Set(varErreurVisible, false);
 
 Set(
     locDemande,
@@ -180,10 +180,15 @@ Set(locEnvoiEnCours, false);
 If(
     locReponse.succes,
     Notify("Demande soumise au circuit de validation.", NotificationType.Success);
-    Reset(frmDemande);
+    Reset(drpTypeConge);
+    Reset(dpDateDebut);
+    Reset(dpDateFin);
+    Reset(txtMotif);
+    Reset(chkDemiDebut);
+    Reset(chkDemiFin);
     Navigate(scrAccueil, ScreenTransition.Fade),
     Set(lblErreur.Text, locReponse.message);
-    Set(lblErreur.Visible, true);
+    Set(varErreurVisible, true);
     Notify(locReponse.message, NotificationType.Error, 8000)
 )
 ```

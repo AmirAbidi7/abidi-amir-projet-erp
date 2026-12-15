@@ -400,7 +400,7 @@ If(
 | Contrôle | Type | Propriété | Valeur |
 |---|---|---|---|
 | `btnRetour` | Bouton | OnSelect | `Back()` |
-| `lblTitre` | Étiquette | Text | `"À valider"` |
+| `lblTitreValidation` | Étiquette | Text | `"À valider"` |
 | `galFile` | Galerie verticale | Items | voir ci-dessous |
 | `lblDemandeur` | Étiquette | Text | `ThisItem.Demandeur` |
 | `lblPeriode` | Étiquette | Text | `Text(ThisItem.DateDebut, "dd/mm/yyyy") & " → " & Text(ThisItem.DateFin, "dd/mm/yyyy") & " · " & Text(ThisItem.NbJours, "0.0") & " j"` |
@@ -474,7 +474,7 @@ Propriétés.
 | └ `lblDemandeStatut` (modèle) | 880 | 12 | 380 | 32 |
 
 **`scrNouvelleDemande`** — colonne gauche (saisie) `X=80, L=640` :
-`btnRetour` (40, 20, 140, 44) ; `lblTitre` (200, 20, 600, 48) ;
+`btnRetour` (40, 20, 140, 44) ; `lblTitreDemande` (200, 20, 600, 48) ;
 libellé type (80, 108, 640, 28) ; `drpTypeConge` (80, 140, 640, 48) ;
 libellé début (80, 206, 640, 28) ; `dpDateDebut` (80, 238, 640, 48) ;
 `chkDemiDebut` (80, 292, 640, 36) ; libellé fin (80, 342, 640, 28) ;
@@ -485,7 +485,7 @@ Colonne droite `X=780, L=500` : libellé « Jours ouvrés » (780, 140, 500, 28)
 `attJustificatif` (780, 300, 500, 120) ; `lblErreur` (780, 440, 500, 90) ;
 `btnSoumettre` (780, 620, 500, 64).
 
-**`scrValidation`** — `btnRetour` (40, 20, 140, 44) ; `lblTitre` (200, 20, 600, 48) ;
+**`scrValidation`** — `btnRetour` (40, 20, 140, 44) ; `lblTitreValidation` (200, 20, 600, 48) ;
 `galFile` (40, 100, 700, 640), modèle de 112 de haut : `lblDemandeur` (24, 8, 652, 28, Bold),
 `lblPeriode` (24, 40, 652, 28), `lblNiveau` (24, 72, 652, 28).
 Panneau droit : rectangle fond (780, 100, 546, 420, `Fill #F3F2F1`) ;
@@ -493,7 +493,7 @@ Panneau droit : rectangle fond (780, 100, 546, 420, `Fill #F3F2F1`) ;
 `txtCommentaire` (804, 268, 498, 140) ; `btnValider` (780, 544, 266, 60) ;
 `btnRefuser` (1060, 544, 266, 60) ; `lblCompteur` (804, 624, 498, 32).
 
-**`scrMesDemandes`** — `btnRetour` (40, 20, 140, 44) ; `lblTitre` (200, 20, 600, 48) ;
+**`scrMesDemandes`** — `btnRetour` (40, 20, 140, 44) ; `lblTitreMesDemandes` (200, 20, 600, 48) ;
 `segStatut` radio vertical (40, 92, 240, 148) ; `galDemandes` (310, 92, 1016, 330),
 modèle de 72 de haut : `lblType` (24, 8, 300, 28), `lblDates` (340, 8, 420, 28),
 `lblNbJours` (780, 8, 120, 28), `lblStatut` (820, 40, 420, 28).

@@ -13,7 +13,7 @@ celles qui peuvent encore l'être.
 scrMesDemandes (Screen)
 ├── conEnTete
 │   ├── btnRetour
-│   └── lblTitre               "Mes demandes"
+│   └── lblTitreMesDemandes               "Mes demandes"
 ├── conFiltres (groupe de boutons)
 │   └── segStatut              Toutes · En cours · Validées · Refusées
 ├── galDemandes (Gallery, vertical)

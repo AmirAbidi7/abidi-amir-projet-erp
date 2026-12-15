@@ -14,7 +14,7 @@ demande attend.
 scrValidation (Screen)
 ├── conEnTete
 │   ├── btnRetour
-│   ├── lblTitre                 "À valider"
+│   ├── lblTitreValidation                 "À valider"
 │   └── lblCompteur              "3 demandes en attente"
 ├── galFile (Gallery, vertical)
 │   ├── lblDemandeur
