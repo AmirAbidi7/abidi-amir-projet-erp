@@ -892,7 +892,7 @@ ClearCollect(colAnnees, { Value: 2025 }, { Value: 2026 }, { Value: 2027 })
 | Contrôle | Type | Propriété | Valeur |
 |---|---|---|---|
 | `btnRetour` | Bouton | OnSelect | `Back()` |
-| `lblTitre` | Étiquette | Text | `"Soldes — exercice " & drpAnnee.Selected.Value` |
+| `lblTitreSoldes` | Étiquette | Text | `"Soldes — exercice " & drpAnnee.Selected.Value` |
 | `drpAnnee` | Liste déroulante | Items | `colAnnees` |
 | | | Default | `LookUp(colAnnees, Value = varAnneeCourante)` |
 | `drpService` | Liste déroulante | Items | `ForAll(Distinct(Employes, Service), { Value: Result })` |

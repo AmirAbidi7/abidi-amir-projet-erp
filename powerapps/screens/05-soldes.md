@@ -13,7 +13,7 @@ anormaux, et corriger les droits acquis avec une trace.
 scrSoldes (Screen)
 ├── conEnTete
 │   ├── btnRetour
-│   ├── lblTitre               "Soldes — exercice 2026"
+│   ├── lblTitreSoldes         "Soldes — exercice 2026"
 │   └── drpAnnee               choix de l'exercice
 ├── conRecherche
 │   ├── txtRecherche           filtre nom / email / service
