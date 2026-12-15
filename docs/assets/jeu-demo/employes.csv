@@ -1,0 +1,10 @@
+Email,Matricule,Nom,Prenom,Service,ManagerEmail,SuppleantEmail,DateEntree,Actif
+jean.dupont@demo.local,M001,Dupont,Jean,Informatique,sophie.martin@demo.local,,2021-09-01,true
+leila.haddad@demo.local,M002,Haddad,Leila,Informatique,sophie.martin@demo.local,,2022-03-14,true
+karim.benali@demo.local,M003,Benali,Karim,Informatique,sophie.martin@demo.local,,2020-01-06,true
+sophie.martin@demo.local,M004,Martin,Sophie,Informatique,amine.ziani@demo.local,karim.benali@demo.local,2019-05-02,true
+marc.leroy@demo.local,M005,Leroy,Marc,Comptabilité,amine.ziani@demo.local,,2023-02-01,true
+fatima.belkacem@demo.local,M006,Belkacem,Fatima,Comptabilité,amine.ziani@demo.local,,2021-11-15,true
+youcef.amrani@demo.local,M007,Amrani,Youcef,Comptabilité,amine.ziani@demo.local,,2024-01-08,true
+amine.ziani@demo.local,M008,Ziani,Amine,Direction,,,2018-04-02,true
+nadia.cherif@demo.local,M009,Cherif,Nadia,RH,amine.ziani@demo.local,,2019-09-30,true
