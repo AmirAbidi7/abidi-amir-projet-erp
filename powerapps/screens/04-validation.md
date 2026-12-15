@@ -71,7 +71,7 @@ Deux points importants :
 
 ```powerapps
 With(
-    { h: DateDiff(ThisItem.Created, Now(), Hours) },
+    { h: RoundDown((Ticks(Now()) - Ticks(ThisItem.CreatedOn)) / 36000000000, 0) },
     If(h < 1, "à l'instant", "depuis " & h & " h")
 )
 ```

@@ -142,13 +142,13 @@ Set(
         Defaults(DemandeConges),
         {
             Demandeur: varEmailActif,
-            TypeConge: drpTypeConge.Selected.Value,
+            TypeConge: Switch(drpTypeConge.Selected.Value, "Annuel", 1, "Maladie", 2, "Sans solde", 3, "Récupération", 4),
             DateDebut: dpDateDebut.SelectedDate,
             DateFin:   dpDateFin.SelectedDate,
             DemiDebut: chkDemiDebut.Value,
             DemiFin:   chkDemiFin.Value,
             NbJours:   Value(lblNbJours.Text),
-            Statut:    "Brouillon",
+            Statut:    1,
             Motif:     txtMotif.Text
         }
     )
