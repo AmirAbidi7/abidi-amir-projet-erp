@@ -326,7 +326,7 @@ Sort(
 
 | Control | Type | Property | Value |
 |---|---|---|---|
-| `btnRetour` | Icon/Button | OnSelect | `Back()` |
+| `btnRetourDemande` | Icon/Button | OnSelect | `Back()` |
 | `drpTypeConge` | Drop down | Items | `["Annuel", "Maladie", "Sans solde", "Récupération"]` |
 | `dpDateDebut` | Date picker | | |
 | `dpDateFin` | Date picker | | |
@@ -399,7 +399,7 @@ If(
 
 | Control | Type | Property | Value |
 |---|---|---|---|
-| `btnRetour` | Button | OnSelect | `Back()` |
+| `btnRetourValidation` | Button | OnSelect | `Back()` |
 | `lblTitreValidation` | Label | Text | `"À valider"` |
 | `galFile` | Vertical gallery | Items | see below |
 | `lblDemandeur` | Label | Text | `ThisItem.Demandeur` |
@@ -484,7 +484,7 @@ Right column `X=780, W=500`: "Jours ouvrés" label (780, 140, 500, 28);
 `attJustificatif` (780, 300, 500, 120); `lblErreur` (780, 440, 500, 90);
 `btnSoumettre` (780, 620, 500, 64).
 
-**`scrValidation`** — `btnRetour` (40, 20, 140, 44); `lblTitreValidation` (200, 20, 600, 48);
+**`scrValidation`** — `btnRetourValidation` (40, 20, 140, 44); `lblTitreValidation` (200, 20, 600, 48);
 `galFile` (40, 100, 700, 640), 112-high template: `lblDemandeur` (24, 8, 652, 28, Bold),
 `lblPeriode` (24, 40, 652, 28), `lblNiveau` (24, 72, 652, 28).
 Right panel: background rectangle (780, 100, 546, 420, `Fill #F3F2F1`);
@@ -492,7 +492,7 @@ Right panel: background rectangle (780, 100, 546, 420, `Fill #F3F2F1`);
 `txtCommentaire` (804, 268, 498, 140); `btnValider` (780, 544, 266, 60);
 `btnRefuser` (1060, 544, 266, 60); `lblCompteur` (804, 624, 498, 32).
 
-**`scrMesDemandes`** — `btnRetour` (40, 20, 140, 44); `lblTitreMesDemandes` (200, 20, 600, 48);
+**`scrMesDemandes`** — `btnRetourMesDemandes` (40, 20, 140, 44); `lblTitreMesDemandes` (200, 20, 600, 48);
 `segStatut` vertical radio (40, 92, 240, 148); `galDemandes` (310, 92, 1016, 330),
 72-high template: `lblType` (24, 8, 300, 28), `lblDates` (340, 8, 420, 28),
 `lblNbJours` (780, 8, 120, 28), `lblStatut` (820, 40, 420, 28).
@@ -821,7 +821,7 @@ before the screen exists, that formula is a permanent red error.
 
 | Control | Type | Property | Value |
 |---|---|---|---|
-| `btnRetour` | Button | OnSelect | `Back()` |
+| `btnRetourMesDemandes` | Button | OnSelect | `Back()` |
 | `segStatut` | **Radio** | Items | `["Toutes", "En cours", "Validées", "Refusées"]` |
 | | | Default | `"Toutes"` |
 | | | OnChange | `Set(locFiltreStatut, segStatut.Selected.Value)` |
@@ -889,7 +889,7 @@ ClearCollect(colAnnees, { Value: 2025 }, { Value: 2026 }, { Value: 2027 })
 
 | Control | Type | Property | Value |
 |---|---|---|---|
-| `btnRetour` | Button | OnSelect | `Back()` |
+| `btnRetourSoldes` | Button | OnSelect | `Back()` |
 | `lblTitreSoldes` | Label | Text | `"Soldes — exercice " & drpAnnee.Selected.Value` |
 | `drpAnnee` | Drop down | Items | `colAnnees` |
 | | | Default | `LookUp(colAnnees, Value = varAnneeCourante)` |
