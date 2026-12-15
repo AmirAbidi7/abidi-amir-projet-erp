@@ -473,7 +473,7 @@ demonstration. Properties: `X`, `Y`, `Width`, `Height` in the Properties pane.
 | └ `lblDemandeStatut` (template) | 880 | 12 | 380 | 32 |
 
 **`scrNouvelleDemande`** — left column (entry) `X=80, W=640`:
-`btnRetour` (40, 20, 140, 44); `lblTitreDemande` (200, 20, 600, 48);
+`btnRetourDemande` (40, 20, 140, 44); `lblTitreDemande` (200, 20, 600, 48);
 type label (80, 108, 640, 28); `drpTypeConge` (80, 140, 640, 48);
 start label (80, 206, 640, 28); `dpDateDebut` (80, 238, 640, 48);
 `chkDemiDebut` (80, 292, 640, 36); end label (80, 342, 640, 28);
