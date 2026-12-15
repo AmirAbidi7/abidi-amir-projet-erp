@@ -14,7 +14,7 @@ on peut s'arrêter là, montrer ce qui marche, et reprendre plus tard.
 | Porte | Contenu | Durée | À la fin, on peut… |
 |---|---|---|---|
 | **A** | Dataverse : 4 tables, 5 colonnes, jeu de données | 45 min | voir les données dans le portail |
-| **B** | Application : socle + 3 écrans | 75 min | naviguer, saisir une demande, changer de rôle |
+| **B** | Application : socle + 4 écrans (mes demandes inclus) | 100 min | naviguer, saisir, suivre, changer de rôle |
 | **C** | `FLX-01 Soumission` | 40 min | soumettre, voir les refus des règles |
 | **D** | `FLX-02 Circuit` | 30 min | valider N1 puis RH, voir le solde bouger |
 | **E** | Recette express | 20 min | démontrer le processus complet |
@@ -179,8 +179,9 @@ Comptabilité refusée.
    **Tablette** (format paysage, plus lisible en démonstration).
 2. Nom : `CongesAbidi`. Format : paysage, taille 1366 × 768.
 3. **Données** → **Ajouter des données** → chercher et cocher les 7 tables.
-4. Renommer les trois écrans : `scrAccueil`, `scrNouvelleDemande`,
-   `scrValidation` (clic droit → Renommer).
+4. Renommer les quatre écrans : `scrAccueil`, `scrNouvelleDemande`,
+   `scrValidation`, `scrMesDemandes` (clic droit → Renommer). Les renommer
+   avant d'écrire les `Navigate(...)` évite les erreurs de nom en cascade.
 
 ### B.2 `App.OnStart`
 
@@ -455,6 +456,47 @@ Panneau droit : rectangle fond (780, 100, 546, 420, `Fill #F3F2F1`) ;
 `txtCommentaire` (804, 268, 498, 140) ; `btnValider` (780, 544, 266, 60) ;
 `btnRefuser` (1060, 544, 266, 60) ; `lblCompteur` (804, 624, 498, 32).
 
+**`scrMesDemandes`** — `btnRetour` (40, 20, 140, 44) ; `lblTitre` (200, 20, 600, 48) ;
+`segStatut` radio vertical (40, 92, 240, 148) ; `galDemandes` (310, 92, 1016, 330),
+modèle de 72 de haut : `lblType` (24, 8, 300, 28), `lblDates` (340, 8, 420, 28),
+`lblNbJours` (780, 8, 120, 28), `lblStatut` (820, 40, 420, 28).
+`conDetail` (310, 442, 1016, 290) : `lblDetailPeriode` (24, 12, 968, 28) ;
+`lblDetailMotif` (24, 46, 968, 28) ; `lblDetailCommentaire` (24, 80, 968, 44) ;
+`galHistorique` (24, 132, 680, 140) ; `btnAnnuler` (728, 132, 264, 56).
+
+### B.6ter `scrMesDemandes` — 4e écran (requis, porte B)
+
+Cet écran était rangé en porte F ; la répétition (porte E, vérification 5)
+exige que Jean voie sa demande validée et son historique — il passe donc
+dans la porte B. Construire après `scrValidation`, formules complètes dans
+[`screens/03-mes-demandes.md`](../powerapps/screens/03-mes-demandes.md) ;
+ici, l'essentiel à copier :
+
+```powerapps
+// scrMesDemandes.OnVisible
+Set(locFiltreStatut, "Toutes");
+Set(varDetailVisible, false)
+// NE PAS vider locDemandeCourante ici : galDemandesEnCours.OnSelect la
+// renseigne avant Navigate — elle serait effacée à l'arrivée.
+
+// segStatut — Radio, Items : ["Toutes", "En cours", "Validées", "Refusées"]
+// OnChange
+Set(locFiltreStatut, segStatut.Selected.Value)
+
+// galDemandes.OnSelect
+Set(locDemandeCourante, ThisItem);
+Set(varDetailVisible, true)
+```
+
+- `galDemandes.Items`, `galHistorique.Items`, `lblDetailCommentaire`,
+  `btnAnnuler.Visible`/`OnSelect` : copier depuis la spécification 03
+  (§2–§4), déjà corrigée (`varEmailActif`, appel `FLX-02` à 4 arguments).
+- `conDetail.Visible = varDetailVisible`.
+- Sur `scrAccueil`, câbler maintenant `btnMesDemandes.OnSelect` =
+  `Navigate(scrMesDemandes, ScreenTransition.Fade)` et
+  `galDemandesEnCours.OnSelect` = `Set(locDemandeCourante, ThisItem);
+  Navigate(scrMesDemandes, ScreenTransition.Fade)` (l'écran existe enfin).
+
 ### B.7 Quatre noms à vérifier dans les suggestions
 
 Les formules de ce dépôt écrivent `locDemande.DemandeCongeId`, `ValideurN1`,
@@ -478,6 +520,9 @@ inexistant jusqu'à l'exécution, et l'erreur apparaît alors au pire moment.
 - [ ] Choisir « Sophie Martin » fait apparaître le bouton **À valider** ;
       choisir « Jean Dupont » le fait disparaître.
 - [ ] `lblNbJours` affiche 4 pour 21 → 25 décembre 2026 (Noël exclu).
+- [ ] Sur `scrMesDemandes`, la demande pré-chargée de Marc n'apparaît pas
+      (autre demandeur) ; en identité Marc, elle s'affiche sous « Validées »
+      avec son historique.
 
 ---
 
@@ -728,6 +773,9 @@ Cinq chantiers indépendants, dans cet ordre. Chacun se construit et se teste
 sans toucher aux précédents.
 
 ### F.1 `scrMesDemandes` — historique et annulation (~35 min)
+
+> Construit dès la porte B (§B.6ter) pour la répétition ; cette section
+> reste la référence détaillée si un point doit être revu après coup.
 
 Insérer un écran vierge, le renommer `scrMesDemandes`. Sur `scrAccueil`,
 vérifier le bouton `btnMesDemandes` (`Text` = « Mes demandes »,
