@@ -212,7 +212,7 @@ top-left, width and height **1**, `Visible` = true, `Fill` transparent.
 
 ```powerapps
 // btnInit.OnSelect — the single initialization block.
-// Called by: tmrInit.OnTimerEnd (first load), drpModeDemo.OnChange,
+// Called by: scrAccueil.OnVisible (Select(btnInit)), drpModeDemo.OnChange,
 // btnQuitterDemo.OnSelect — inline init block (no Select chain)
 ClearCollect(colFeries, JourFeries);
 ClearCollect(
@@ -252,7 +252,21 @@ Set(locFiltreStatut, "Toutes");
 Set(varDetailVisible, false)
 ```
 
-**Init trigger: a Timer, not `OnVisible`.** Verified in this tenant's Studio: neither `App.OnStart` nor `Screen.OnVisible` executes in Play preview, while a Timer does. Insert a Timer named `tmrInit` on `scrAccueil` with `AutoStart = true`, `Duration = 1500`, `Repeat = false`, and set its `OnTimerEnd` to `Select(btnInit)`.
+**Init trigger: `OnVisible`.** Set `scrAccueil.OnVisible` to `Select(btnInit)`.
+
+> **Why nothing ran in Studio preview (documented behavior, not your app):**
+> - `App.OnStart` does **not** auto-run in Studio Preview — it runs at real
+>   launch (published app / web player), or manually via **App … → Run
+>   OnStart** in the Tree view.
+> - The **first screen's `OnVisible` does not fire on Play in Studio** (the
+>   screen is already visible in the designer). Navigate to another screen
+>   and back to trigger it. In the published app it fires at load.
+> - The **non-blocking OnStart** rule (on by default) lets the first screen
+>   render before `OnStart` finishes: turn it **off** in Settings so the
+>   app waits for initialization.
+>
+> Practical test loop in Studio: **App … → Run OnStart**, then navigate
+> away and back. Final validation always in the published app.
 
 ### B.4 `scrAccueil` — controls and properties
 
