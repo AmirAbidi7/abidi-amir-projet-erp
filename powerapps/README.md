@@ -162,13 +162,13 @@ If(
 
 | Nom logique | Table Dataverse |
 |---|---|
-| `DemandesConges` | `DemandeConge` |
+| `DemandeConges` | `DemandeConge` |
 | `SoldesConges` | `SoldeConge` |
 | `Employes` | `Employe` |
 | `Utilisateurs` | `Utilisateur` |
 | `Parametres` | `Parametre` |
 | `JoursFeries` | `JourFerie` |
-| `HistoriquesValidation` | `HistoriqueValidation` |
+| `HistoriqueValidations` | `HistoriqueValidation` |
 
 ## Format des fichiers de ce dossier
 

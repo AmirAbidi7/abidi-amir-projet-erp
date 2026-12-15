@@ -46,7 +46,7 @@ Noms exacts — le **pluriel** est le nom utilisé dans Power Fx :
 | Employé | `Employe` | `Employes` | `Email` (texte) |
 | Jour férié | `JourFerie` | `JoursFeries` | `Libelle` (texte) |
 | Utilisateur | `Utilisateur` | `Utilisateurs` | `Email` (texte) |
-| Historique validation | `HistoriqueValidation` | `HistoriquesValidation` | `Nom` (laisser) |
+| Historique validation | `HistoriqueValidation` | `HistoriqueValidations` | `Nom` (laisser) |
 
 Colonnes, dans l'ordre :
 
@@ -259,7 +259,7 @@ Select(btnInit)
 // galDemandesEnCours.Items
 SortByColumns(
     Filter(
-        DemandesConges,
+        DemandeConges,
         Demandeur = varEmailActif
         && Statut.Value in ["Brouillon", "Soumise", "ValideeN1"]
     ),
@@ -379,16 +379,16 @@ SortByColumns(
         true,
         varEstRH,
             Filter(
-                DemandesConges,
+                DemandeConges,
                 Statut.Value = "ValideeN1"
                 || (Statut.Value = "Soumise" && ValideurN1 = "RH")
             ),
         varEstManager,
             Filter(
-                DemandesConges,
+                DemandeConges,
                 Statut.Value = "Soumise" && ValideurN1 = varEmailActif
             ),
-        Filter(DemandesConges, false)
+        Filter(DemandeConges, false)
     ),
     "DateDebut",
     SortOrder.Ascending
@@ -408,7 +408,7 @@ Les deux `OnSelect` appellent `'FLX-02 Circuit'.Run(id, action, varEmailActif, c
 ### B.7 Quatre noms à vérifier dans les suggestions
 
 Les formules de ce dépôt écrivent `locDemande.DemandeCongeId`, `ValideurN1`,
-`HistoriquesValidation`. Ces noms viennent du modèle ; le portail peut les
+`HistoriqueValidations`. Ces noms viennent du modèle ; le portail peut les
 présenter autrement. Une fois, au début :
 
 | À vérifier | Où | Si différent |
@@ -710,7 +710,7 @@ avant création de l'écran, cette formule serait une erreur rouge permanente.
 // galDemandes.Items
 SortByColumns(
     Filter(
-        DemandesConges,
+        DemandeConges,
         Demandeur = varEmailActif
         && (
             locFiltreStatut = "Toutes"

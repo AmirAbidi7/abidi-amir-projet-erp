@@ -23,7 +23,7 @@ aux flux — ces parties restent manuelles et sont listées en §4.
    les 7 tables existantes. **Relever les noms exacts affichés** dans le
    volet des données (noms pluriels) : ce sont eux que les formules du guide
    doivent utiliser — s'ils diffèrent (ex. `DemandeConges` vs
-   `DemandesConges`), corriger le guide, pas les écrans générés.
+   `DemandeConges`), corriger le guide, pas les écrans générés.
 4. Ouvrir le panneau **Copilot** (icône en haut à droite de Studio).
 
 ## 2. Prompt maître (à coller en premier)

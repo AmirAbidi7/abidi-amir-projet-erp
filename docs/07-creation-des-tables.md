@@ -64,13 +64,13 @@ sans espace, exactement comme ci-dessous :
 
 | Table | Nom (singulier) | Nom au pluriel = nom Power Fx |
 |---|---|---|
-| Demande de congé | `DemandeConge` | `DemandesConges` |
+| Demande de congé | `DemandeConge` | `DemandeConges` |
 | Solde de congé | `SoldeConge` | `SoldesConges` |
 | Employé | `Employe` | `Employes` |
 | Utilisateur | `Utilisateur` | `Utilisateurs` |
 | Paramètre | `Parametre` | `Parametres` |
 | Jour férié | `JourFerie` | `JoursFeries` |
-| Historique validation | `HistoriqueValidation` | `HistoriquesValidation` |
+| Historique validation | `HistoriqueValidation` | `HistoriqueValidations` |
 
 Si une table existante porte un autre pluriel (« Demandes de congé »), le
 corriger maintenant coûte dix secondes ; le corriger après avoir écrit cinq
@@ -136,7 +136,7 @@ Optionnel mais recommandé : créer une **clé secondaire** sur `Date`
 
 ### 3.4 `HistoriqueValidation` — le journal
 
-**Nom d'affichage :** `Historique validation` — **Pluriel :** `HistoriquesValidation` — **Colonne principale :** laisser celle proposée (`Nom`), elle n'est pas utilisée
+**Nom d'affichage :** `Historique validation` — **Pluriel :** `HistoriqueValidations` — **Colonne principale :** laisser celle proposée (`Nom`), elle n'est pas utilisée
 
 | Nom d'affichage | Type | Obligatoire | Remarques |
 |---|---|---|---|
@@ -205,8 +205,8 @@ adapter les trois filtres OData des spécifications de flux.
 
 ### 5.2 Les noms au pluriel
 
-Les formules Power Fx utilisent `DemandesConges`, `SoldesConges`, `Employes`,
-`Utilisateurs`, `Parametres`, `JoursFeries`, `HistoriquesValidation`. Ces noms
+Les formules Power Fx utilisent `DemandeConges`, `SoldesConges`, `Employes`,
+`Utilisateurs`, `Parametres`, `JoursFeries`, `HistoriqueValidations`. Ces noms
 sont les **noms au pluriel** des tables.
 
 Relever les pluriels réels dans *Tables* et, s'ils diffèrent, faire un

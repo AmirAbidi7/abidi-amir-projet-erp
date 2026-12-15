@@ -40,7 +40,7 @@ SortByColumns(
         true,
         varEstRH,
             Filter(
-                DemandesConges,
+                DemandeConges,
                 Statut.Value = "ValideeN1"
                 // ValideurN1 = "RH" quand le demandeur n'a pas de manager
                 // (RG-04) : ces demandes entrent directement dans la file RH.
@@ -48,11 +48,11 @@ SortByColumns(
             ),
         varEstManager,
             Filter(
-                DemandesConges,
+                DemandeConges,
                 Statut.Value = "Soumise"
                 && ValideurN1 = varEmailActif
             ),
-        Filter(DemandesConges, false)   // ni RH ni manager : file vide
+        Filter(DemandeConges, false)   // ni RH ni manager : file vide
     ),
     "DateDebut",
     SortOrder.Ascending
@@ -117,7 +117,7 @@ With(
     With(
         { e: LookUp(Employes, Email = d.Demandeur) },
         Filter(
-            DemandesConges,
+            DemandeConges,
             Statut.Value = "ValideeRH"
             && Demandeur <> d.Demandeur
             && DateDebut <= d.DateFin
@@ -148,7 +148,7 @@ If(
     locReponse.succes,
     Notify("Décision enregistrée.", NotificationType.Success);
     Reset(txtCommentaire);
-    Refresh(DemandesConges),
+    Refresh(DemandeConges),
     Notify(locReponse.message, NotificationType.Error, 8000)
 )
 ```
@@ -174,7 +174,7 @@ If(
         locReponse.succes,
         Notify("Demande refusée.", NotificationType.Success);
         Reset(txtCommentaire);
-        Refresh(DemandesConges),
+        Refresh(DemandeConges),
         Notify(locReponse.message, NotificationType.Error, 8000)
     )
 )

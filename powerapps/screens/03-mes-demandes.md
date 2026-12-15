@@ -41,7 +41,7 @@ Quatre boutons radio ou un `SegmentedControl` dont la valeur va dans
 ```powerapps
 SortByColumns(
     Filter(
-        DemandesConges,
+        DemandeConges,
         Demandeur = varEmailActif
         && (
             locFiltreStatut = "Toutes"
@@ -75,7 +75,7 @@ variable. `varDetailVisible` est initialisé à `false` dans `OnVisible`.
 ```powerapps
 SortByColumns(
     Filter(
-        HistoriquesValidation,
+        HistoriqueValidations,
         DemandeCongeId = locDemandeCourante.DemandeCongeId
     ),
     "DateDecision",
@@ -140,7 +140,7 @@ If(
         locReponse.succes,
         Notify("Demande annulée.", NotificationType.Success);
         Set(locDemandeCourante, locReponse.demande);
-        Refresh(DemandesConges),
+        Refresh(DemandeConges),
         Notify(locReponse.message, NotificationType.Error, 8000)
     )
 )
@@ -152,7 +152,7 @@ validateur agissait, l'état local serait périmé. Le flux revérifie de toute 
 
 ## 5. Points de vigilance
 
-- `Refresh(DemandesConges)` après chaque action, sinon la galerie garde l'ancien statut.
+- `Refresh(DemandeConges)` après chaque action, sinon la galerie garde l'ancien statut.
 - Ne jamais filtrer sur `Statut = "Soumise"` avec `=` sur une colonne de choix
   sans `.Value` : la comparaison ne porte pas sur le texte.
 - Le détail doit rester lisible sur téléphone : `conDetail` passe en plein écran

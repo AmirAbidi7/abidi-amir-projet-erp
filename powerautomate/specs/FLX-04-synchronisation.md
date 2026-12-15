@@ -65,7 +65,7 @@ détruirait l'information.
 ```text
 // Pour chaque ligne SoldeConge
 Filter(
-  DemandesConges,
+  DemandeConges,
   Demandeur = ligne.Employe
   and Year(DateDebut) = ligne.Annee
   and Statut.Value in ["Soumise", "ValideeN1"]

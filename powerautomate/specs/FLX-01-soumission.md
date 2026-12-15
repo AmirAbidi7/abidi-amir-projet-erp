@@ -147,7 +147,7 @@ C'est l'étape la plus lourde : elle justifie une boucle explicite.
 2. Seuil         = Parametre[CouvertureMinPourcent].Valeur
 3. Pour chaque jour j de DateDebut à DateFin :
    a. si j est samedi/dimanche ou jour férié → passer
-   b. Absents = longueur(filtrer(DemandesConges,
+   b. Absents = longueur(filtrer(DemandeConges,
         crdd2_statut eq 4                                  // Validée RH seulement
         and crdd2_demandeur ≠ '<demandeur>'
         and crdd2_datedebut ≤ j and j ≤ crdd2_datefin

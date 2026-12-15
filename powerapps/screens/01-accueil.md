@@ -236,7 +236,7 @@ Trois barrières, parce que masquer un bouton n'est pas une autorisation.
 ```powerapps
 SortByColumns(
     Filter(
-        DemandesConges,
+        DemandeConges,
         Demandeur = varEmailActif
         && Statut.Value in ["Brouillon", "Soumise", "ValideeN1"]
     ),
@@ -282,7 +282,7 @@ Navigate(scrMesDemandes, ScreenTransition.Fade)
 - `varSoldeCourant` peut être vide : tout affichage doit passer par
   `If(IsBlank(...))`.
 - La colonne `Statut` est un choix : toujours `.Value`, jamais la colonne seule.
-- Le nom `DemandesConges` est le **nom pluriel** de la table. S'il diffère dans
+- Le nom `DemandeConges` est le **nom pluriel** de la table. S'il diffère dans
   ton environnement, corriger ici et dans les quatre autres écrans.
 - Ne pas déplacer l'identité dans `App.Formulas` : une formule nommée ne peut pas
   être réécrite, et le mode démonstration doit pouvoir changer d'identité.

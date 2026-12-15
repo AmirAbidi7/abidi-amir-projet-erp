@@ -138,8 +138,8 @@ Set(lblErreur.Visible, false);
 Set(
     locDemande,
     Patch(
-        DemandesConges,
-        Defaults(DemandesConges),
+        DemandeConges,
+        Defaults(DemandeConges),
         {
             Demandeur: varEmailActif,
             TypeConge: { Value: drpTypeConge.Selected.Value },
@@ -159,7 +159,7 @@ Set(
 If(
     !IsEmpty(attJustificatif.Attachments),
     Patch(
-        DemandesConges,
+        DemandeConges,
         locDemande,
         {
             Justificatif: {
