@@ -467,8 +467,6 @@ demonstration. Properties: `X`, `Y`, `Width`, `Height` in the Properties pane.
 | `btnMesDemandes` | 1026 | 168 | 300 | 56 |
 | `btnValidation` | 700 | 240 | 300 | 56 |
 | `btnSoldes` | 1026 | 240 | 300 | 56 |
-| `drpModeDemo` (toujours visible, sous la bannière) | 640 | 160 | 420 | 48 |
-| `btnQuitterDemo` (visible si simulation) | 1080 | 160 | 240 | 48 |
 | `drpModeDemo` (always visible, below the banner) | 640 | 160 | 420 | 48 |
 | `btnQuitterDemo` (visible when simulating) | 1080 | 160 | 240 | 48 |
 | `galDemandesEnCours` | 40 | 376 | 1286 | 360 |
