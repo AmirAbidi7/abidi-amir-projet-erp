@@ -459,7 +459,7 @@ Propriétés.
 | `lblUtilisateur` | 860 | 12 | 460 | 32 (aligné à droite) |
 | `lblRole` | 1180 | 50 | 140 | 28 (aligné à droite) |
 | `conModeDemo` (conteneur horizontal, fond `#FFF4CE`) | 40 | 88 | 1286 | 60 |
-| └ `lblModeDemo` / `drpModeDemo` / `btnQuitterDemo` | dans le conteneur, côte à côte | | | |
+| └ `lblModeDemo` (dans le conteneur) | | | |
 | rectangle fond solde (`Fill #F3F2F1`) | 40 | 168 | 620 | 180 |
 | `lblSoldeLibelle` | 64 | 184 | 400 | 28 |
 | `lblSoldeValeur` | 64 | 214 | 400 | 64 (Size 40, Bold) |
@@ -468,6 +468,10 @@ Propriétés.
 | `btnMesDemandes` | 1026 | 168 | 300 | 56 |
 | `btnValidation` | 700 | 240 | 300 | 56 |
 | `btnSoldes` | 1026 | 240 | 300 | 56 |
+| `drpModeDemo` (toujours visible, sous la bannière) | 640 | 160 | 420 | 48 |
+| `btnQuitterDemo` (visible si simulation) | 1080 | 160 | 240 | 48 |
+| `drpModeDemo` (always visible, below the banner) | 640 | 160 | 420 | 48 |
+| `btnQuitterDemo` (visible when simulating) | 1080 | 160 | 240 | 48 |
 | `galDemandesEnCours` | 40 | 376 | 1286 | 360 |
 | └ `lblDemandeType` (modèle) | 24 | 12 | 260 | 32 |
 | └ `lblDemandeDates` (modèle) | 300 | 12 | 560 | 32 |
