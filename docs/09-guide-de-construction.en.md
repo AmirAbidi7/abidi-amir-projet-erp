@@ -211,8 +211,8 @@ On `scrAccueil`, insert a **Button**, rename it `btnInit`, place it at the
 top-left, width and height **1**, `Visible` = true, `Fill` transparent.
 
 ```powerapps
-// btnInit.OnSelect — initialization included so the screen works even if
-// App.OnStart was not executed (observed in Studio preview)
+// btnInit.OnSelect — same initialization block as scrAccueil.OnVisible
+// (kept for Select(btnInit) refreshes from the demo dropdown)
 ClearCollect(colFeries, JourFeries);
 ClearCollect(
     colComptesDemo,
@@ -246,8 +246,39 @@ Set(varEstManager, varRole = "Manager" || varEstRH)
 ```
 
 ```powerapps
-// scrAccueil.OnVisible
-Select(btnInit)
+// scrAccueil.OnVisible — full initialization inlined
+// (Select(btnInit) from OnVisible proved unreliable in Studio preview:
+//  the init block lives here AND in btnInit.OnSelect, identical)
+ClearCollect(colFeries, JourFeries);
+ClearCollect(
+    colComptesDemo,
+    { Libelle: "Compte réel — " & User().Email,             Email: "" },
+    { Libelle: "Jean Dupont — Employé (Informatique)",      Email: "jean.dupont@demo.local" },
+    { Libelle: "Leila Haddad — Employée (Informatique)",    Email: "leila.haddad@demo.local" },
+    { Libelle: "Sophie Martin — Manager (Informatique)",    Email: "sophie.martin@demo.local" },
+    { Libelle: "Karim Benali — Suppléant (Informatique)",   Email: "karim.benali@demo.local" },
+    { Libelle: "Fatima Belkacem — Employée (Comptabilité)", Email: "fatima.belkacem@demo.local" },
+    { Libelle: "Amine Ziani — Direction (sans manager)",    Email: "amine.ziani@demo.local" },
+    { Libelle: "Nadia Cherif — RH",                         Email: "nadia.cherif@demo.local" }
+);
+Set(varEmailSimule, If(IsBlank(varEmailSimule), "", varEmailSimule));
+Set(varAnneeCourante, Year(Today()));
+
+Set(varEmailActif, If(varEmailSimule = "", User().Email, varEmailSimule));
+
+Set(varUsrCourant, LookUp(Utilisateurs, Email = varEmailActif));
+Set(varEmpCourant, LookUp(Employes, Email = varEmailActif));
+Set(varSoldeCourant,
+    LookUp(SoldeConges, Employe = varEmailActif && Annee = varAnneeCourante));
+Set(varSoldeDisponible,
+    If(IsBlank(varSoldeCourant), 0,
+       varSoldeCourant.JoursAcquis
+       - varSoldeCourant.JoursPris
+       - varSoldeCourant.JoursEnAttente));
+
+Set(varRole, If(IsBlank(varUsrCourant), "Inconnu", varUsrCourant.Role));
+Set(varEstRH, varRole = "RH");
+Set(varEstManager, varRole = "Manager" || varEstRH)
 ```
 
 ### B.4 `scrAccueil` — controls and properties
