@@ -142,13 +142,13 @@ Set(
         Defaults(DemandeConges),
         {
             Demandeur: varEmailActif,
-            TypeConge: { Value: drpTypeConge.Selected.Value },
+            TypeConge: drpTypeConge.Selected.Value,
             DateDebut: dpDateDebut.SelectedDate,
             DateFin:   dpDateFin.SelectedDate,
             DemiDebut: chkDemiDebut.Value,
             DemiFin:   chkDemiFin.Value,
             NbJours:   Value(lblNbJours.Text),
-            Statut:    { Value: "Brouillon" },
+            Statut:    "Brouillon",
             Motif:     txtMotif.Text
         }
     )
@@ -223,7 +223,7 @@ Switch(
 
 ## 7. Points de vigilance
 
-- `Patch` avec un choix : la valeur est un enregistrement `{ Value: "..." }`.
+- `Patch` avec un choix Dataverse : passer le **libellé texte** directement (`Statut: "Brouillon"`), pas un enregistrement `{ Value: ... }` — ce dernier est la syntaxe SharePoint et échoue ici.
 - `Defaults(...)` et non `Blank()` pour créer une ligne : sinon les colonnes
   obligatoires ne sont pas initialisées.
 - Le nom du connecteur de flux doit être exactement `FLX-01 Soumission` ; après

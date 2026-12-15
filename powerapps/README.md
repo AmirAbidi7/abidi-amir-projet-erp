@@ -76,7 +76,7 @@ Set(varSoldeDisponible,
        - varSoldeCourant.JoursPris
        - varSoldeCourant.JoursEnAttente));
 
-Set(varRole, If(IsBlank(varUsrCourant), "Inconnu", varUsrCourant.Role.Value));
+Set(varRole, If(IsBlank(varUsrCourant), "Inconnu", varUsrCourant.Role));
 Set(varEstRH, varRole = "RH");
 Set(varEstManager, varRole = "Manager" || varEstRH);
 ```

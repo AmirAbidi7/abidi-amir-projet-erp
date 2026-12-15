@@ -46,10 +46,10 @@ SortByColumns(
         && (
             locFiltreStatut = "Toutes"
             || (locFiltreStatut = "En cours"
-                && Statut.Value in ["Brouillon", "Soumise", "ValideeN1"])
-            || (locFiltreStatut = "Validées" && Statut.Value = "ValideeRH")
+                && Statut in ["Brouillon", "Soumise", "ValideeN1"])
+            || (locFiltreStatut = "Validées" && Statut = "ValideeRH")
             || (locFiltreStatut = "Refusées"
-                && Statut.Value in ["Refusee", "Annulee"])
+                && Statut in ["Refusee", "Annulee"])
         )
     ),
     "DateDebut",
@@ -87,7 +87,7 @@ SortByColumns(
 
 ```powerapps
 Switch(
-    locDemandeCourante.Statut.Value,
+    locDemandeCourante.Statut,
     "Brouillon", "Non soumise — vous pouvez la modifier ou l'annuler.",
     "Soumise",   "En attente de validation par votre manager.",
     "ValideeN1", "Validée par votre manager — en attente des RH.",
@@ -107,14 +107,14 @@ notifie le valideur. Elle passe donc par le flux.
 
 ```powerapps
 !IsBlank(locDemandeCourante)
-&& locDemandeCourante.Statut.Value in ["Brouillon", "Soumise"]
+&& locDemandeCourante.Statut in ["Brouillon", "Soumise"]
 ```
 
 ### `btnAnnuler.OnSelect`
 
 ```powerapps
 If(
-    !(locDemandeCourante.Statut.Value in ["Brouillon", "Soumise"]),
+    !(locDemandeCourante.Statut in ["Brouillon", "Soumise"]),
     Notify("Cette demande ne peut plus être annulée.", NotificationType.Warning);
     Exit(),
     If(
@@ -153,7 +153,8 @@ validateur agissait, l'état local serait périmé. Le flux revérifie de toute 
 ## 5. Points de vigilance
 
 - `Refresh(DemandeConges)` après chaque action, sinon la galerie garde l'ancien statut.
-- Ne jamais filtrer sur `Statut = "Soumise"` avec `=` sur une colonne de choix
-  sans `.Value` : la comparaison ne porte pas sur le texte.
+- Filtrer directement sur le libellé (`Statut = "Soumise"`) : les choix
+  Dataverse renvoient leur texte dans Power Fx, sans `.Value` (syntaxe
+  SharePoint, rejetée ici).
 - Le détail doit rester lisible sur téléphone : `conDetail` passe en plein écran
   plutôt qu'en volet latéral quand `Screen.Width < 600`.

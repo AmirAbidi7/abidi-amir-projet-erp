@@ -111,7 +111,7 @@ Set(varSoldeDisponible,
     )
 );
 
-Set(varRole, If(IsBlank(varUsrCourant), "Inconnu", varUsrCourant.Role.Value));
+Set(varRole, If(IsBlank(varUsrCourant), "Inconnu", varUsrCourant.Role));
 Set(varEstRH, varRole = "RH");
 Set(varEstManager, varRole = "Manager" || varEstRH);
 ```
@@ -238,7 +238,7 @@ SortByColumns(
     Filter(
         DemandeConges,
         Demandeur = varEmailActif
-        && Statut.Value in ["Brouillon", "Soumise", "ValideeN1"]
+        && Statut in ["Brouillon", "Soumise", "ValideeN1"]
     ),
     "DateDebut",
     SortOrder.Ascending
@@ -252,17 +252,17 @@ validée N1 doit rester visible, sinon l'employé croit qu'elle a disparu.
 
 ```powerapps
 Switch(
-    ThisItem.Statut.Value,
+    ThisItem.Statut,
     "Brouillon", "Brouillon",
     "Soumise",   "En attente du manager",
     "ValideeN1", "En attente des RH",
-    ThisItem.Statut.Value
+    ThisItem.Statut
 )
 ```
 
 ```powerapps
 Switch(
-    ThisItem.Statut.Value,
+    ThisItem.Statut,
     "Brouillon", ColorValue("#8A8A8A"),
     "Soumise",   ColorValue("#B7791F"),
     "ValideeN1", ColorValue("#2B6CB0"),
@@ -281,7 +281,7 @@ Navigate(scrMesDemandes, ScreenTransition.Fade)
 
 - `varSoldeCourant` peut être vide : tout affichage doit passer par
   `If(IsBlank(...))`.
-- La colonne `Statut` est un choix : toujours `.Value`, jamais la colonne seule.
+- Les colonnes de choix Dataverse (`Statut`, `Role`…) renvoient **directement leur libellé** dans Power Fx : on compare la colonne à un texte (`Statut = "Soumise"`). L'ancien réflexe SharePoint `.Value` est une erreur ici (« 'Value' isn't recognized »).
 - Le nom `DemandeConges` est le **nom pluriel** de la table. S'il diffère dans
   ton environnement, corriger ici et dans les quatre autres écrans.
 - Ne pas déplacer l'identité dans `App.Formulas` : une formule nommée ne peut pas

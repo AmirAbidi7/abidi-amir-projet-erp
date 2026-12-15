@@ -222,7 +222,7 @@ Set(varSoldeDisponible,
        - varSoldeCourant.JoursPris
        - varSoldeCourant.JoursEnAttente));
 
-Set(varRole, If(IsBlank(varUsrCourant), "Inconnu", varUsrCourant.Role.Value));
+Set(varRole, If(IsBlank(varUsrCourant), "Inconnu", varUsrCourant.Role));
 Set(varEstRH, varRole = "RH");
 Set(varEstManager, varRole = "Manager" || varEstRH)
 ```
@@ -251,9 +251,9 @@ Select(btnInit)
 | | | OnSelect | `Navigate(scrValidation, ScreenTransition.Fade)` |
 | `galDemandesEnCours` | Galerie verticale | Items | voir ci-dessous |
 | | | Height | 300 |
-| `lblDemandeType` (dans la galerie) | Étiquette | Text | `ThisItem.TypeConge.Value` |
+| `lblDemandeType` (dans la galerie) | Étiquette | Text | `ThisItem.TypeConge` |
 | `lblDemandeDates` | Étiquette | Text | `Text(ThisItem.DateDebut, "dd/mm/yyyy") & " → " & Text(ThisItem.DateFin, "dd/mm/yyyy") & " · " & Text(ThisItem.NbJours, "0.0") & " j"` |
-| `lblDemandeStatut` | Étiquette | Text | `Switch(ThisItem.Statut.Value, "Brouillon", "Brouillon", "Soumise", "En attente du manager", "ValideeN1", "En attente des RH", ThisItem.Statut.Value)` |
+| `lblDemandeStatut` | Étiquette | Text | `Switch(ThisItem.Statut, "Brouillon", "Brouillon", "Soumise", "En attente du manager", "ValideeN1", "En attente des RH", ThisItem.Statut)` |
 
 ```powerapps
 // galDemandesEnCours.Items
@@ -261,7 +261,7 @@ SortByColumns(
     Filter(
         DemandeConges,
         Demandeur = varEmailActif
-        && Statut.Value in ["Brouillon", "Soumise", "ValideeN1"]
+        && Statut in ["Brouillon", "Soumise", "ValideeN1"]
     ),
     "DateDebut",
     SortOrder.Ascending
@@ -366,7 +366,7 @@ If(
 | `galFile` | Galerie verticale | Items | voir ci-dessous |
 | `lblDemandeur` | Étiquette | Text | `ThisItem.Demandeur` |
 | `lblPeriode` | Étiquette | Text | `Text(ThisItem.DateDebut, "dd/mm/yyyy") & " → " & Text(ThisItem.DateFin, "dd/mm/yyyy") & " · " & Text(ThisItem.NbJours, "0.0") & " j"` |
-| `lblNiveau` | Étiquette | Text | `If(ThisItem.Statut.Value = "Soumise", "Niveau 1 · Manager", "Niveau 2 · RH")` |
+| `lblNiveau` | Étiquette | Text | `If(ThisItem.Statut = "Soumise", "Niveau 1 · Manager", "Niveau 2 · RH")` |
 | `lblContexteSolde` | Étiquette | Text | spécification §3 |
 | `txtCommentaire` | Zone de texte | Mode | Multiligne |
 | `btnValider` | Bouton | DisplayMode | `If(IsBlank(galFile.Selected.DemandeCongeId) || locEnCours, DisplayMode.Disabled, DisplayMode.Edit)` |
@@ -380,13 +380,13 @@ SortByColumns(
         varEstRH,
             Filter(
                 DemandeConges,
-                Statut.Value = "ValideeN1"
-                || (Statut.Value = "Soumise" && ValideurN1 = "RH")
+                Statut = "ValideeN1"
+                || (Statut = "Soumise" && ValideurN1 = "RH")
             ),
         varEstManager,
             Filter(
                 DemandeConges,
-                Statut.Value = "Soumise" && ValideurN1 = varEmailActif
+                Statut = "Soumise" && ValideurN1 = varEmailActif
             ),
         Filter(DemandeConges, false)
     ),
@@ -693,17 +693,17 @@ avant création de l'écran, cette formule serait une erreur rouge permanente.
 | | | Default | `"Toutes"` |
 | | | OnChange | `Set(locFiltreStatut, segStatut.Selected.Value)` |
 | `galDemandes` | Galerie verticale | Items | formule ci-dessous |
-| `lblType` (galerie) | Étiquette | Text | `ThisItem.TypeConge.Value` |
+| `lblType` (galerie) | Étiquette | Text | `ThisItem.TypeConge` |
 | `lblDates` | Étiquette | Text | `Text(ThisItem.DateDebut, "dd/mm/yyyy") & " → " & Text(ThisItem.DateFin, "dd/mm/yyyy")` |
 | `lblNbJours` | Étiquette | Text | `Text(ThisItem.NbJours, "0.0") & " j"` |
-| `lblStatut` | Étiquette | Text | `ThisItem.Statut.Value` |
+| `lblStatut` | Étiquette | Text | `ThisItem.Statut` |
 | `conDetail` | Conteneur vertical | Visible | `varDetailVisible` |
 | `lblDetailMotif` | Étiquette | Text | `locDemandeCourante.Motif` |
 | `lblDetailPeriode` | Étiquette | Text | mêmes dates que `lblDates`, sur `locDemandeCourante` |
 | `lblDetailCommentaire` | Étiquette | Text | spécification §3 |
 | `galHistorique` | Galerie verticale | Items | spécification §3 |
-| `lblHistDecision` (galerie) | Étiquette | Text | `ThisItem.Decision.Value & " · " & Text(ThisItem.DateDecision, "dd/mm/yyyy hh:mm")` |
-| `btnAnnuler` | Bouton | Visible | `!IsBlank(locDemandeCourante) && locDemandeCourante.Statut.Value in ["Brouillon", "Soumise"]` |
+| `lblHistDecision` (galerie) | Étiquette | Text | `ThisItem.Decision & " · " & Text(ThisItem.DateDecision, "dd/mm/yyyy hh:mm")` |
+| `btnAnnuler` | Bouton | Visible | `!IsBlank(locDemandeCourante) && locDemandeCourante.Statut in ["Brouillon", "Soumise"]` |
 | | | OnSelect | spécification §4 |
 
 ```powerapps
@@ -715,10 +715,10 @@ SortByColumns(
         && (
             locFiltreStatut = "Toutes"
             || (locFiltreStatut = "En cours"
-                && Statut.Value in ["Brouillon", "Soumise", "ValideeN1"])
-            || (locFiltreStatut = "Validées" && Statut.Value = "ValideeRH")
+                && Statut in ["Brouillon", "Soumise", "ValideeN1"])
+            || (locFiltreStatut = "Validées" && Statut = "ValideeRH")
             || (locFiltreStatut = "Refusées"
-                && Statut.Value in ["Refusee", "Annulee"])
+                && Statut in ["Refusee", "Annulee"])
         )
     ),
     "DateDebut",

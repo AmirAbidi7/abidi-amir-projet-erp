@@ -41,15 +41,15 @@ SortByColumns(
         varEstRH,
             Filter(
                 DemandeConges,
-                Statut.Value = "ValideeN1"
+                Statut = "ValideeN1"
                 // ValideurN1 = "RH" quand le demandeur n'a pas de manager
                 // (RG-04) : ces demandes entrent directement dans la file RH.
-                || (Statut.Value = "Soumise" && ValideurN1 = "RH")
+                || (Statut = "Soumise" && ValideurN1 = "RH")
             ),
         varEstManager,
             Filter(
                 DemandeConges,
-                Statut.Value = "Soumise"
+                Statut = "Soumise"
                 && ValideurN1 = varEmailActif
             ),
         Filter(DemandeConges, false)   // ni RH ni manager : file vide
@@ -118,7 +118,7 @@ With(
         { e: LookUp(Employes, Email = d.Demandeur) },
         Filter(
             DemandeConges,
-            Statut.Value = "ValideeRH"
+            Statut = "ValideeRH"
             && Demandeur <> d.Demandeur
             && DateDebut <= d.DateFin
             && d.DateDebut <= DateFin

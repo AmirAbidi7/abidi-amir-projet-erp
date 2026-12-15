@@ -68,7 +68,7 @@ Filter(
   DemandeConges,
   Demandeur = ligne.Employe
   and Year(DateDebut) = ligne.Annee
-  and Statut.Value in ["Soumise", "ValideeN1"]
+  and Statut in ["Soumise", "ValideeN1"]
 )
 → sum(NbJours)
 ```
