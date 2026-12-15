@@ -1,5 +1,7 @@
 # 09 — Guide de construction et de démonstration
 
+> English version: [`09-guide-de-construction.en.md`](09-guide-de-construction.en.md) (identical formulas, translated prose).
+
 Ce document est le **seul** à garder ouvert pendant la construction. Il donne
 l'ordre exact des opérations, les propriétés à copier et les valeurs de test.
 Les spécifications détaillées restent la référence : en cas d'écart, ce sont
