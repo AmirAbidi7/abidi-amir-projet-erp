@@ -211,8 +211,9 @@ On `scrAccueil`, insert a **Button**, rename it `btnInit`, place it at the
 top-left, width and height **1**, `Visible` = true, `Fill` transparent.
 
 ```powerapps
-// btnInit.OnSelect — same initialization block as scrAccueil.OnVisible
-// (kept for Select(btnInit) refreshes from the demo dropdown)
+// btnInit.OnSelect — the single initialization block.
+// Called by: tmrInit.OnTimerEnd (first load), drpModeDemo.OnChange,
+// btnQuitterDemo.OnSelect — all via Select(btnInit)
 ClearCollect(colFeries, JourFeries);
 ClearCollect(
     colComptesDemo,
@@ -251,7 +252,7 @@ Set(locFiltreStatut, "Toutes");
 Set(varDetailVisible, false)
 ```
 
-**Init trigger: a Timer, not `OnVisible`.** Verified in this tenant's Studio: neither `App.OnStart` nor `Screen.OnVisible` executes in Play preview, while a Timer does. Insert a Timer named `tmrInit` on `scrAccueil` with `AutoStart = true`, `Duration = 1500`, `Repeat = false`, and paste the full init block above into its `OnTimerEnd`.
+**Init trigger: a Timer, not `OnVisible`.** Verified in this tenant's Studio: neither `App.OnStart` nor `Screen.OnVisible` executes in Play preview, while a Timer does. Insert a Timer named `tmrInit` on `scrAccueil` with `AutoStart = true`, `Duration = 1500`, `Repeat = false`, and set its `OnTimerEnd` to `Select(btnInit)`.
 
 ### B.4 `scrAccueil` — controls and properties
 
