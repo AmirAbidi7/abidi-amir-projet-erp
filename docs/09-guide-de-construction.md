@@ -44,7 +44,7 @@ Noms exacts — le **pluriel** est le nom utilisé dans Power Fx :
 | Table (affichage) | Nom | Pluriel | Colonne principale |
 |---|---|---|---|
 | Employé | `Employe` | `Employes` | `Email` (texte) |
-| Jour férié | `JourFerie` | `JoursFeries` | `Libelle` (texte) |
+| Jour férié | `JourFerie` | `JourFeries` | `Libelle` (texte) |
 | Utilisateur | `Utilisateur` | `Utilisateurs` | `Email` (texte) |
 | Historique validation | `HistoriqueValidation` | `HistoriqueValidations` | `Nom` (laisser) |
 
@@ -185,7 +185,7 @@ Comptabilité refusée.
 ### B.2 `App.OnStart`
 
 ```powerapps
-ClearCollect(colFeries, JoursFeries);
+ClearCollect(colFeries, JourFeries);
 
 ClearCollect(
     colComptesDemo,
@@ -199,7 +199,7 @@ ClearCollect(
     { Libelle: "Nadia Cherif — RH",                         Email: "nadia.cherif@demo.local" }
 );
 
-Set(varEmailSimule, Blank());
+Set(varEmailSimule, "");
 Set(varAnneeCourante, Year(Today()))
 ```
 
@@ -210,7 +210,7 @@ haut à gauche, largeur et hauteur **1**, `Visible` = true, `Fill` transparent.
 
 ```powerapps
 // btnInit.OnSelect
-Set(varEmailActif, If(IsBlank(varEmailSimule), User().Email, varEmailSimule));
+Set(varEmailActif, If(varEmailSimule = "", User().Email, varEmailSimule));
 
 Set(varUsrCourant, LookUp(Utilisateurs, Email = varEmailActif));
 Set(varEmpCourant, LookUp(Employes, Email = varEmailActif));
@@ -272,14 +272,14 @@ SortByColumns(
 
 | Contrôle | Type | Propriété | Valeur |
 |---|---|---|---|
-| `conModeDemo` | Conteneur horizontal | Visible | `!IsBlank(varEmailSimule)` |
+| `conModeDemo` | Conteneur horizontal | Visible | `varEmailSimule <> ""` |
 | | | Fill | `ColorValue("#FFF4CE")` |
 | `lblModeDemo` | Étiquette | Text | `"MODE DÉMONSTRATION — vous agissez en tant que " & varEmpCourant.Prenom & " " & varEmpCourant.Nom & " · " & varRole` |
 | `drpModeDemo` | Liste déroulante | Items | `colComptesDemo` |
-| | | Default | `LookUp(colComptesDemo, Email = If(IsBlank(varEmailSimule), "", varEmailSimule))` |
+| | | Default | `LookUp(colComptesDemo, Email = varEmailSimule)` |
 | | | OnChange | `Set(varEmailSimule, drpModeDemo.Selected.Email); Select(btnInit)` |
 | `btnQuitterDemo` | Bouton | Text | `"Revenir à mon compte"` |
-| | | OnSelect | `Set(varEmailSimule, Blank()); Select(btnInit)` |
+| | | OnSelect | `Set(varEmailSimule, ""); Select(btnInit)` |
 
 > Le bandeau reste affiché en permanence quand le mode est actif : c'est ce qui
 > rend la concession honnête. Un jury accepte un mode démonstration étiqueté ;

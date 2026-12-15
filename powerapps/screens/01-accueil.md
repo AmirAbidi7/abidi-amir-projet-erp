@@ -41,7 +41,7 @@ Toute l'application lit **une seule valeur** : `varEmailActif`. Aucun écran
 n'appelle `User().Email` directement — sauf pour l'initialiser, dans `btnInit` :
 
 ```powerapps
-Set(varEmailActif, If(IsBlank(varEmailSimule), User().Email, varEmailSimule))
+Set(varEmailActif, If(varEmailSimule = "", User().Email, varEmailSimule))
 ```
 
 - En **production**, `varEmailSimule` est vide : l'identité est celle du compte
@@ -61,7 +61,7 @@ les vues Manager et RH ne pourraient jamais s'afficher.
 ### `App.OnStart`
 
 ```powerapps
-ClearCollect(colFeries, JoursFeries);
+ClearCollect(colFeries, JourFeries);
 
 ClearCollect(
     colComptesDemo,
@@ -75,7 +75,7 @@ ClearCollect(
     { Libelle: "Nadia Cherif — RH",                          Email: "nadia.cherif@demo.local" }
 );
 
-Set(varEmailSimule, Blank());
+Set(varEmailSimule, "");
 Set(varAnneeCourante, Year(Today()));
 ```
 
@@ -89,7 +89,7 @@ Un seul endroit calcule qui est l'utilisateur, son rôle et son solde. Le bouton
 est un contrôle 1 × 1 px transparent, posé sur cet écran.
 
 ```powerapps
-Set(varEmailActif, If(IsBlank(varEmailSimule), User().Email, varEmailSimule));
+Set(varEmailActif, If(varEmailSimule = "", User().Email, varEmailSimule));
 
 Set(varUsrCourant, LookUp(Utilisateurs, Email = varEmailActif));
 Set(varEmpCourant, LookUp(Employes, Email = varEmailActif));
@@ -132,7 +132,7 @@ après une validation : l'utilisateur voit immédiatement l'effet de la décisio
 colComptesDemo
 
 // Default
-LookUp(colComptesDemo, Email = If(IsBlank(varEmailSimule), "", varEmailSimule))
+LookUp(colComptesDemo, Email = varEmailSimule)
 
 // OnChange
 Set(varEmailSimule, drpModeDemo.Selected.Email);
@@ -143,7 +143,7 @@ Select(btnInit)
 
 ```powerapps
 // Visible — le bandeau n'existe que si une identité est simulée
-!IsBlank(varEmailSimule)
+varEmailSimule <> ""
 
 // Text
 "MODE DÉMONSTRATION — vous agissez en tant que "
@@ -154,7 +154,7 @@ Select(btnInit)
 ### `btnQuitterDemo.OnSelect`
 
 ```powerapps
-Set(varEmailSimule, Blank());
+Set(varEmailSimule, "");
 Select(btnInit)
 ```
 

@@ -69,7 +69,7 @@ sans espace, exactement comme ci-dessous :
 | Employé | `Employe` | `Employes` |
 | Utilisateur | `Utilisateur` | `Utilisateurs` |
 | Paramètre | `Parametre` | `Parametres` |
-| Jour férié | `JourFerie` | `JoursFeries` |
+| Jour férié | `JourFerie` | `JourFeries` |
 | Historique validation | `HistoriqueValidation` | `HistoriqueValidations` |
 
 Si une table existante porte un autre pluriel (« Demandes de congé »), le
@@ -206,7 +206,7 @@ adapter les trois filtres OData des spécifications de flux.
 ### 5.2 Les noms au pluriel
 
 Les formules Power Fx utilisent `DemandeConges`, `SoldesConges`, `Employes`,
-`Utilisateurs`, `Parametres`, `JoursFeries`, `HistoriqueValidations`. Ces noms
+`Utilisateurs`, `Parametres`, `JourFeries`, `HistoriqueValidations`. Ces noms
 sont les **noms au pluriel** des tables.
 
 Relever les pluriels réels dans *Tables* et, s'ils diffèrent, faire un

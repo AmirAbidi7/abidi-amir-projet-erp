@@ -64,7 +64,7 @@ L'identité est calculée en un seul endroit (`btnInit.OnSelect`, sur
 `scrAccueil`), à partir d'une seule variable :
 
 ```powerapps
-Set(varEmailActif, If(IsBlank(varEmailSimule), User().Email, varEmailSimule));
+Set(varEmailActif, If(varEmailSimule = "", User().Email, varEmailSimule));
 
 Set(varUsrCourant, LookUp(Utilisateurs, Email = varEmailActif));
 Set(varEmpCourant, LookUp(Employes, Email = varEmailActif));
@@ -167,7 +167,7 @@ If(
 | `Employes` | `Employe` |
 | `Utilisateurs` | `Utilisateur` |
 | `Parametres` | `Parametre` |
-| `JoursFeries` | `JourFerie` |
+| `JourFeries` | `JourFerie` |
 | `HistoriqueValidations` | `HistoriqueValidation` |
 
 ## Format des fichiers de ce dossier
