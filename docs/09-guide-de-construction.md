@@ -212,7 +212,23 @@ Sur `scrAccueil`, insérer un **Bouton**, le renommer `btnInit`, le placer en
 haut à gauche, largeur et hauteur **1**, `Visible` = true, `Fill` transparent.
 
 ```powerapps
-// btnInit.OnSelect
+// btnInit.OnSelect — initialization included so the screen works even if
+// App.OnStart was not executed (observed in Studio preview)
+ClearCollect(colFeries, JourFeries);
+ClearCollect(
+    colComptesDemo,
+    { Libelle: "Compte réel — " & User().Email,             Email: "" },
+    { Libelle: "Jean Dupont — Employé (Informatique)",      Email: "jean.dupont@demo.local" },
+    { Libelle: "Leila Haddad — Employée (Informatique)",    Email: "leila.haddad@demo.local" },
+    { Libelle: "Sophie Martin — Manager (Informatique)",    Email: "sophie.martin@demo.local" },
+    { Libelle: "Karim Benali — Suppléant (Informatique)",   Email: "karim.benali@demo.local" },
+    { Libelle: "Fatima Belkacem — Employée (Comptabilité)", Email: "fatima.belkacem@demo.local" },
+    { Libelle: "Amine Ziani — Direction (sans manager)",    Email: "amine.ziani@demo.local" },
+    { Libelle: "Nadia Cherif — RH",                         Email: "nadia.cherif@demo.local" }
+);
+Set(varEmailSimule, If(IsBlank(varEmailSimule), "", varEmailSimule));
+Set(varAnneeCourante, Year(Today()));
+
 Set(varEmailActif, If(varEmailSimule = "", User().Email, varEmailSimule));
 
 Set(varUsrCourant, LookUp(Utilisateurs, Email = varEmailActif));
