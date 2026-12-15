@@ -213,7 +213,7 @@ top-left, width and height **1**, `Visible` = true, `Fill` transparent.
 ```powerapps
 // btnInit.OnSelect — the single initialization block.
 // Called by: tmrInit.OnTimerEnd (first load), drpModeDemo.OnChange,
-// btnQuitterDemo.OnSelect — all via Select(btnInit)
+// btnQuitterDemo.OnSelect — inline init block (no Select chain)
 ClearCollect(colFeries, JourFeries);
 ClearCollect(
     colComptesDemo,
@@ -300,9 +300,9 @@ SortByColumns(
 | `drpModeDemo` | Drop down | Items | `colComptesDemo` |
 | | | Default | `LookUp(colComptesDemo, Email = varEmailSimule)` |
 | | | ItemDisplayText (modern dropdowns) | `ThisItem.Libelle` — required: the modern control defaults to `ThisItem.Value1`, which named collection columns don't have, rendering blank entries |
-| | | OnChange | `Set(varEmailSimule, drpModeDemo.Selected.Email); Select(btnInit)` |
+| | | OnChange | `Set(varEmailSimule, Self.Selected.Email)` + full init block (§B.3) inlined — do NOT use Select(btnInit) here (verified unreliable in this tenant) |
 | `btnQuitterDemo` | Button | Text | `"Revenir à mon compte"` |
-| | | OnSelect | `Set(varEmailSimule, ""); Select(btnInit)` |
+| | | OnSelect | `Set(varEmailSimule, "")` + full init block (§B.3) inlined |
 
 > The banner stays displayed permanently while the mode is active: that is
 > what makes the concession honest. A jury accepts a labelled demo mode; it

@@ -214,7 +214,7 @@ haut à gauche, largeur et hauteur **1**, `Visible` = true, `Fill` transparent.
 ```powerapps
 // btnInit.OnSelect — the single initialization block.
 // Called by: tmrInit.OnTimerEnd (first load), drpModeDemo.OnChange,
-// btnQuitterDemo.OnSelect — all via Select(btnInit)
+// btnQuitterDemo.OnSelect — inline init block (no Select chain)
 ClearCollect(colFeries, JourFeries);
 ClearCollect(
     colComptesDemo,
@@ -301,9 +301,9 @@ SortByColumns(
 | `drpModeDemo` | Liste déroulante | Items | `colComptesDemo` |
 | | | Default | `LookUp(colComptesDemo, Email = varEmailSimule)` |
 | | | ItemDisplayText (modern dropdowns) | `ThisItem.Libelle` — required: the modern control defaults to `ThisItem.Value1`, which named collection columns don't have, rendering blank entries |
-| | | OnChange | `Set(varEmailSimule, drpModeDemo.Selected.Email); Select(btnInit)` |
+| | | OnChange | `Set(varEmailSimule, Self.Selected.Email)` + full init block (§B.3) inlined — do NOT use Select(btnInit) here (verified unreliable in this tenant) |
 | `btnQuitterDemo` | Bouton | Text | `"Revenir à mon compte"` |
-| | | OnSelect | `Set(varEmailSimule, ""); Select(btnInit)` |
+| | | OnSelect | `Set(varEmailSimule, "")` + full init block (§B.3) inlined |
 
 > Le bandeau reste affiché en permanence quand le mode est actif : c'est ce qui
 > rend la concession honnête. Un jury accepte un mode démonstration étiqueté ;
