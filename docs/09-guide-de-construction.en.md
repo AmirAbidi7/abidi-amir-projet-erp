@@ -299,6 +299,7 @@ SortByColumns(
 | `lblModeDemo` | Label | Text | `"MODE DÉMONSTRATION — vous agissez en tant que " & varEmpCourant.Prenom & " " & varEmpCourant.Nom & " · " & varRole` |
 | `drpModeDemo` | Drop down | Items | `colComptesDemo` |
 | | | Default | `LookUp(colComptesDemo, Email = varEmailSimule)` |
+| | | ItemDisplayText (modern dropdowns) | `ThisItem.Libelle` — required: the modern control defaults to `ThisItem.Value1`, which named collection columns don't have, rendering blank entries |
 | | | OnChange | `Set(varEmailSimule, drpModeDemo.Selected.Email); Select(btnInit)` |
 | `btnQuitterDemo` | Button | Text | `"Revenir à mon compte"` |
 | | | OnSelect | `Set(varEmailSimule, ""); Select(btnInit)` |
