@@ -82,7 +82,7 @@ corriger maintenant coûte dix secondes ; le corriger après avoir écrit cinq
 
 ### 3.1 `Employe` — le référentiel
 
-**Nom d'affichage :** `Employé` — **Pluriel :** `Employés` — **Colonne principale :** `Email`
+**Nom d'affichage :** `Employé` — **Pluriel :** `Employes` — **Colonne principale :** `Email`
 
 | Nom d'affichage | Type | Obligatoire | Remarques |
 |---|---|---|---|
@@ -106,7 +106,7 @@ un piège le jour où un compte de démonstration utilise un domaine réservé.
 
 ### 3.2 `JourFerie` — le calendrier
 
-**Nom d'affichage :** `Jour férié` — **Pluriel :** `Jours fériés` — **Colonne principale :** `Libelle`
+**Nom d'affichage :** `Jour férié` — **Pluriel :** `JourFeries` — **Colonne principale :** `Libelle`
 
 | Nom d'affichage | Type | Obligatoire | Remarques |
 |---|---|---|---|
