@@ -80,7 +80,7 @@ that is what the flow expressions use.
 
 `DemandeConge` → `Statut` must be, in this order:
 `Brouillon`=1, `Soumise`=2, `ValideeN1`=3, `ValideeRH`=4, `Refusee`=5,
-`Annulee`=6. Same for `TypeConge`: `Annuel`=1, `Maladie`=2, `Sans solde`=3,
+`Annulee`=6. Same for `TypeConge`: `Annuel`=1, `Maladie`=2, `Sans Solde`=3,
 `Récupération`=4.
 
 The flows filter on these integers. A different order raises **no error**:

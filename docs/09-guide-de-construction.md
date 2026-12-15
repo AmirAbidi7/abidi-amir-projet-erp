@@ -81,7 +81,7 @@ celui qu'utilisent les expressions du flux.
 
 `DemandeConge` → `Statut` doit valoir, dans cet ordre :
 `Brouillon`=1, `Soumise`=2, `ValideeN1`=3, `ValideeRH`=4, `Refusee`=5,
-`Annulee`=6. Idem `TypeConge` : `Annuel`=1, `Maladie`=2, `Sans solde`=3,
+`Annulee`=6. Idem `TypeConge` : `Annuel`=1, `Maladie`=2, `Sans Solde`=3,
 `Récupération`=4.
 
 Les flux filtrent sur ces entiers. Un ordre différent ne provoque **aucune
