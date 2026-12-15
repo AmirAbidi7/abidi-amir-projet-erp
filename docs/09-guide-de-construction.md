@@ -215,7 +215,7 @@ Set(varEmailActif, If(varEmailSimule = "", User().Email, varEmailSimule));
 Set(varUsrCourant, LookUp(Utilisateurs, Email = varEmailActif));
 Set(varEmpCourant, LookUp(Employes, Email = varEmailActif));
 Set(varSoldeCourant,
-    LookUp(SoldesConges, Employe = varEmailActif && Annee = varAnneeCourante));
+    LookUp(SoldeConges, Employe = varEmailActif && Annee = varAnneeCourante));
 Set(varSoldeDisponible,
     If(IsBlank(varSoldeCourant), 0,
        varSoldeCourant.JoursAcquis

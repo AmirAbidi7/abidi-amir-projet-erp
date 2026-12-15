@@ -96,7 +96,7 @@ Set(varEmpCourant, LookUp(Employes, Email = varEmailActif));
 Set(
     varSoldeCourant,
     LookUp(
-        SoldesConges,
+        SoldeConges,
         Employe = varEmailActif && Annee = varAnneeCourante
     )
 );

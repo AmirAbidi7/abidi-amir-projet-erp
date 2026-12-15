@@ -72,7 +72,7 @@ With(
     ForAll(
         employesFiltres As e,
         With(
-            { s: LookUp(SoldesConges, Employe = e.Email && Annee = drpAnnee.Selected.Value) },
+            { s: LookUp(SoldeConges, Employe = e.Email && Annee = drpAnnee.Selected.Value) },
             {
                 Email:      e.Email,
                 NomComplet: e.Prenom & " " & e.Nom,
@@ -132,7 +132,7 @@ pas encore initialisés.
 
 ```powerapps
 With(
-    { n: CountRows(Filter(SoldesConges, Annee = drpAnnee.Selected.Value)) },
+    { n: CountRows(Filter(SoldeConges, Annee = drpAnnee.Selected.Value)) },
     With(
         { attendus: CountRows(Filter(Employes, Actif)) },
         If(
@@ -212,12 +212,12 @@ If(
 );
 
 With(
-    { ligne: LookUp(SoldesConges, Employe = galSoldes.Selected.Email && Annee = drpAnnee.Selected.Value) },
+    { ligne: LookUp(SoldeConges, Employe = galSoldes.Selected.Email && Annee = drpAnnee.Selected.Value) },
     If(
         IsBlank(ligne),
         Patch(
-            SoldesConges,
-            Defaults(SoldesConges),
+            SoldeConges,
+            Defaults(SoldeConges),
             {
                 Employe:        galSoldes.Selected.Email,
                 Annee:          drpAnnee.Selected.Value,
@@ -228,7 +228,7 @@ With(
             }
         ),
         Patch(
-            SoldesConges,
+            SoldeConges,
             ligne,
             {
                 JoursAcquis:     numNouveauxDroits.Value,
@@ -244,7 +244,7 @@ Notify(
 );
 Reset(txtMotifAjustement);
 Set(varAjustementEnCours, false);
-Refresh(SoldesConges)
+Refresh(SoldeConges)
 ```
 
 `MotifAjustement` est une colonne à ajouter à `SoldeConge` (voir §6). Sans elle,

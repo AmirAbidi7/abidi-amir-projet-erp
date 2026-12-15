@@ -65,7 +65,7 @@ sans espace, exactement comme ci-dessous :
 | Table | Nom (singulier) | Nom au pluriel = nom Power Fx |
 |---|---|---|
 | Demande de congé | `DemandeConge` | `DemandeConges` |
-| Solde de congé | `SoldeConge` | `SoldesConges` |
+| Solde de congé | `SoldeConge` | `SoldeConges` |
 | Employé | `Employe` | `Employes` |
 | Utilisateur | `Utilisateur` | `Utilisateurs` |
 | Paramètre | `Parametre` | `Parametres` |
@@ -205,7 +205,7 @@ adapter les trois filtres OData des spécifications de flux.
 
 ### 5.2 Les noms au pluriel
 
-Les formules Power Fx utilisent `DemandeConges`, `SoldesConges`, `Employes`,
+Les formules Power Fx utilisent `DemandeConges`, `SoldeConges`, `Employes`,
 `Utilisateurs`, `Parametres`, `JourFeries`, `HistoriqueValidations`. Ces noms
 sont les **noms au pluriel** des tables.
 

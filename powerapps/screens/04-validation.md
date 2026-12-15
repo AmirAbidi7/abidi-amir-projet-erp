@@ -87,7 +87,7 @@ Le compteur d'heures est là pour rendre la relance compréhensible : à 48 h,
 With(
     {
         s: LookUp(
-            SoldesConges,
+            SoldeConges,
             Employe = galFile.Selected.Demandeur
             && Annee = Year(galFile.Selected.DateDebut)
         )
