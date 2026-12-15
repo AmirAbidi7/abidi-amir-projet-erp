@@ -356,10 +356,10 @@ With(
             CountRows(
                 Filter(
                     ForAll(
-                        Sequence(DateDiff(deb, fin, Days) + 1),
-                        DateAdd(deb, Value - 1, Days)
+                        Sequence(DateDiff(deb, fin) + 1),
+                        DateAdd(deb, Value - 1)
                     ),
-                    Weekday(Value, Monday) <= 5
+                    Weekday(Value) >= 2 && Weekday(Value) <= 6
                     && IsBlank(LookUp(colFeries, Date = Value))
                 )
             )
