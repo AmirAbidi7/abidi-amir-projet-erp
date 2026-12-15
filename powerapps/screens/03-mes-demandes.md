@@ -39,7 +39,7 @@ Quatre boutons radio ou un `SegmentedControl` dont la valeur va dans
 ### `galDemandes.Items`
 
 ```powerapps
-SortByColumns(
+Sort(
     Filter(
         DemandeConges,
         Demandeur = varEmailActif
@@ -52,7 +52,7 @@ SortByColumns(
                 && Statut in ["Refusee", "Annulee"])
         )
     ),
-    "DateDebut",
+    DateDebut,
     SortOrder.Descending
 )
 ```
@@ -73,12 +73,12 @@ variable. `varDetailVisible` est initialisé à `false` dans `OnVisible`.
 ### `galHistorique.Items`
 
 ```powerapps
-SortByColumns(
+Sort(
     Filter(
         HistoriqueValidations,
         DemandeCongeId = locDemandeCourante.DemandeCongeId
     ),
-    "DateDecision",
+    DateDecision,
     SortOrder.Ascending
 )
 ```

@@ -294,13 +294,13 @@ Set(varDetailVisible, false)
 
 ```powerapps
 // galDemandesEnCours.Items
-SortByColumns(
+Sort(
     Filter(
         DemandeConges,
         Demandeur = varEmailActif
         && Statut in ["Brouillon", "Soumise", "ValideeN1"]
     ),
-    "DateDebut",
+    DateDebut,
     SortOrder.Ascending
 )
 ```
@@ -412,7 +412,7 @@ If(
 
 ```powerapps
 // galFile.Items
-SortByColumns(
+Sort(
     Switch(
         true,
         varEstRH,
@@ -428,7 +428,7 @@ SortByColumns(
             ),
         Filter(DemandeConges, false)
     ),
-    "DateDebut",
+    DateDebut,
     SortOrder.Ascending
 )
 ```
@@ -843,7 +843,7 @@ avant création de l'écran, cette formule serait une erreur rouge permanente.
 
 ```powerapps
 // galDemandes.Items
-SortByColumns(
+Sort(
     Filter(
         DemandeConges,
         Demandeur = varEmailActif
@@ -856,7 +856,7 @@ SortByColumns(
                 && Statut in ["Refusee", "Annulee"])
         )
     ),
-    "DateDebut",
+    DateDebut,
     SortOrder.Descending
 )
 

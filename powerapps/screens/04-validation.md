@@ -35,7 +35,7 @@ scrValidation (Screen)
 ### `galFile.Items`
 
 ```powerapps
-SortByColumns(
+Sort(
     Switch(
         true,
         varEstRH,
@@ -54,7 +54,7 @@ SortByColumns(
             ),
         Filter(DemandeConges, false)   // ni RH ni manager : file vide
     ),
-    "DateDebut",
+    DateDebut,
     SortOrder.Ascending
 )
 ```

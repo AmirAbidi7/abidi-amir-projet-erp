@@ -234,13 +234,13 @@ Trois barrières, parce que masquer un bouton n'est pas une autorisation.
 ### `galDemandesEnCours.Items`
 
 ```powerapps
-SortByColumns(
+Sort(
     Filter(
         DemandeConges,
         Demandeur = varEmailActif
         && Statut in ["Brouillon", "Soumise", "ValideeN1"]
     ),
-    "DateDebut",
+    DateDebut,
     SortOrder.Ascending
 )
 ```
