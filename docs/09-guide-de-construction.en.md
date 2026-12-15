@@ -251,14 +251,7 @@ Set(locFiltreStatut, "Toutes");
 Set(varDetailVisible, false)
 ```
 
-```// scrAccueil init trigger: a Timer, NOT OnVisible.
-// Verified in this tenant's Studio: neither App.OnStart nor
-// Screen.OnVisible executes in Play preview, while a Timer does.
-// Insert -> Timer named tmrInit on scrAccueil:
-```powerapps
-// tmrInit.AutoStart = true ; tmrInit.Duration = 1500 ; tmrInit.Repeat = false
-// tmrInit.OnTimerEnd = the full init block above (identical to btnInit.OnSelect)
-```
+**Init trigger: a Timer, not `OnVisible`.** Verified in this tenant's Studio: neither `App.OnStart` nor `Screen.OnVisible` executes in Play preview, while a Timer does. Insert a Timer named `tmrInit` on `scrAccueil` with `AutoStart = true`, `Duration = 1500`, `Repeat = false`, and paste the full init block above into its `OnTimerEnd`.
 
 ### B.4 `scrAccueil` — controls and properties
 
