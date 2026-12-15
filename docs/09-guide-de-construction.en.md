@@ -52,7 +52,7 @@ Exact names — the **plural** is the name used in Power Fx:
 Columns, in order:
 
 - `Employe`: `Matricule`, `Nom`, `Prenom`, `Service`, `ManagerEmail`,
-  `SuppleantEmail` (optional), `DateEntree` (date), `Actif` (yes/no, default yes).
+  `SuppleantEmail` (optional), `DateEntree` (date), `Actif` (yes/no, default yes; in this tenant: choice `TRUE`=1/`FALSE`=2 — OData filters use `crdd2_actif eq 1`).
 - `JourFerie`: `Date` (date).
 - `Utilisateur`: `Role` (choice: `Employe`=1, `Manager`=2, `RH`=3).
 - `HistoriqueValidation`: `DemandeCongeId` (lookup → `DemandeConge`,
@@ -598,7 +598,7 @@ picker**: internal keys (`text`, `text_1`) are not stable.
 | 22 | **Condition** `RG-02` | `or(empty(outputs('Soldes')?['body/value']), greater(outputs('NbJours'), outputs('Disponible')))` → yes: message (two variants: no entitlement / insufficient, with `formatNumber(...)`), `varRegle` = `RG-02` |
 | 23 | **List rows** `Parametres` | `crdd2_cle eq 'CouvertureMinPourcent'` |
 | 24 | Compose `Seuil` | `first(outputs('Parametres')?['body/value'])?['crdd2_valeur']` |
-| 25 | **List rows** `Employes` (effectif) | `crdd2_service eq '<service>' and crdd2_actif eq true` → `Effectif` |
+| 25 | **List rows** `Employes` (effectif) | `crdd2_service eq '<service>' and crdd2_actif eq 1` → `Effectif` |
 | 26 | Compose `EffectifNb` | `length(outputs('Effectif')?['body/value'])` |
 | 27 | **Select** `EmailsService` | from `Effectif` → `concat('crdd2_demandeur eq ''', item()?['crdd2_email'], '''')` |
 | 28 | Compose `ClauseEmails` | `concat('(', join(body('EmailsService'), ' or '), ')')` |
