@@ -405,6 +405,56 @@ Les deux `OnSelect` appellent `'FLX-02 Circuit'.Run(id, action, varEmailActif, c
 — la signature complète est dans
 [`screens/04-validation.md`](../powerapps/screens/04-validation.md) §4.
 
+### B.6bis Mise en page — où placer les contrôles
+
+Positions indicatives (canvas tablette 1366 × 768) : l'exactitude visuelle
+n'est pas notée, mais suivre ces coordonnées évite les écrans illisibles en
+démonstration. Propriétés : `X`, `Y`, `Width`, `Height` dans le volet
+Propriétés.
+
+**`scrAccueil`**
+
+| Contrôle | X | Y | L | H |
+|---|---|---|---|---|
+| `btnInit` | 0 | 0 | 1 | 1 |
+| `lblTitre` | 40 | 16 | 600 | 48 |
+| `lblUtilisateur` | 860 | 12 | 460 | 32 (aligné à droite) |
+| `lblRole` | 1180 | 50 | 140 | 28 (aligné à droite) |
+| `conModeDemo` (conteneur horizontal, fond `#FFF4CE`) | 40 | 88 | 1286 | 60 |
+| └ `lblModeDemo` / `drpModeDemo` / `btnQuitterDemo` | dans le conteneur, côte à côte | | | |
+| rectangle fond solde (`Fill #F3F2F1`) | 40 | 168 | 620 | 180 |
+| `lblSoldeLibelle` | 64 | 184 | 400 | 28 |
+| `lblSoldeValeur` | 64 | 214 | 400 | 64 (Size 40, Bold) |
+| `lblSoldeDetail` | 64 | 290 | 560 | 40 |
+| `btnNouvelleDemande` | 700 | 168 | 300 | 56 |
+| `btnMesDemandes` | 1026 | 168 | 300 | 56 |
+| `btnValidation` | 700 | 240 | 300 | 56 |
+| `btnSoldes` | 1026 | 240 | 300 | 56 |
+| `galDemandesEnCours` | 40 | 376 | 1286 | 360 |
+| └ `lblDemandeType` (modèle) | 24 | 12 | 260 | 32 |
+| └ `lblDemandeDates` (modèle) | 300 | 12 | 560 | 32 |
+| └ `lblDemandeStatut` (modèle) | 880 | 12 | 380 | 32 |
+
+**`scrNouvelleDemande`** — colonne gauche (saisie) `X=80, L=640` :
+`btnRetour` (40, 20, 140, 44) ; `lblTitre` (200, 20, 600, 48) ;
+libellé type (80, 108, 640, 28) ; `drpTypeConge` (80, 140, 640, 48) ;
+libellé début (80, 206, 640, 28) ; `dpDateDebut` (80, 238, 640, 48) ;
+`chkDemiDebut` (80, 292, 640, 36) ; libellé fin (80, 342, 640, 28) ;
+`dpDateFin` (80, 374, 640, 48) ; `chkDemiFin` (80, 428, 640, 36) ;
+libellé motif (80, 478, 640, 28) ; `txtMotif` (80, 510, 640, 110).
+Colonne droite `X=780, L=500` : libellé « Jours ouvrés » (780, 140, 500, 28) ;
+`lblNbJours` (780, 172, 500, 56, Size 36 Bold) ; `lblSoldeProjete` (780, 238, 500, 40) ;
+`attJustificatif` (780, 300, 500, 120) ; `lblErreur` (780, 440, 500, 90) ;
+`btnSoumettre` (780, 620, 500, 64).
+
+**`scrValidation`** — `btnRetour` (40, 20, 140, 44) ; `lblTitre` (200, 20, 600, 48) ;
+`galFile` (40, 100, 700, 640), modèle de 112 de haut : `lblDemandeur` (24, 8, 652, 28, Bold),
+`lblPeriode` (24, 40, 652, 28), `lblNiveau` (24, 72, 652, 28).
+Panneau droit : rectangle fond (780, 100, 546, 420, `Fill #F3F2F1`) ;
+`lblContexteSolde` (804, 124, 498, 96) ; libellé commentaire (804, 236, 498, 28) ;
+`txtCommentaire` (804, 268, 498, 140) ; `btnValider` (780, 544, 266, 60) ;
+`btnRefuser` (1060, 544, 266, 60) ; `lblCompteur` (804, 624, 498, 32).
+
 ### B.7 Quatre noms à vérifier dans les suggestions
 
 Les formules de ce dépôt écrivent `locDemande.DemandeCongeId`, `ValideurN1`,
