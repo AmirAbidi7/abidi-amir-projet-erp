@@ -243,43 +243,22 @@ Set(varSoldeDisponible,
 
 Set(varRole, If(IsBlank(varUsrCourant), "Inconnu", varUsrCourant.Role));
 Set(varEstRH, varRole = "RH");
-Set(varEstManager, varRole = "Manager" || varEstRH)
+Set(varEstManager, varRole = "Manager" || varEstRH);
+
+// Defaults also used by scrValidation / scrMesDemandes (their OnVisible
+// is not reliable in this Studio either — initialize here, once)
+Set(locEnCours, false);
+Set(locFiltreStatut, "Toutes");
+Set(varDetailVisible, false)
 ```
 
+```// scrAccueil init trigger: a Timer, NOT OnVisible.
+// Verified in this tenant's Studio: neither App.OnStart nor
+// Screen.OnVisible executes in Play preview, while a Timer does.
+// Insert -> Timer named tmrInit on scrAccueil:
 ```powerapps
-// scrAccueil.OnVisible — full initialization inlined
-// (Select(btnInit) from OnVisible proved unreliable in Studio preview:
-//  the init block lives here AND in btnInit.OnSelect, identical)
-ClearCollect(colFeries, JourFeries);
-ClearCollect(
-    colComptesDemo,
-    { Libelle: "Compte réel — " & User().Email,             Email: "" },
-    { Libelle: "Jean Dupont — Employé (Informatique)",      Email: "jean.dupont@demo.local" },
-    { Libelle: "Leila Haddad — Employée (Informatique)",    Email: "leila.haddad@demo.local" },
-    { Libelle: "Sophie Martin — Manager (Informatique)",    Email: "sophie.martin@demo.local" },
-    { Libelle: "Karim Benali — Suppléant (Informatique)",   Email: "karim.benali@demo.local" },
-    { Libelle: "Fatima Belkacem — Employée (Comptabilité)", Email: "fatima.belkacem@demo.local" },
-    { Libelle: "Amine Ziani — Direction (sans manager)",    Email: "amine.ziani@demo.local" },
-    { Libelle: "Nadia Cherif — RH",                         Email: "nadia.cherif@demo.local" }
-);
-Set(varEmailSimule, If(IsBlank(varEmailSimule), "", varEmailSimule));
-Set(varAnneeCourante, Year(Today()));
-
-Set(varEmailActif, If(varEmailSimule = "", User().Email, varEmailSimule));
-
-Set(varUsrCourant, LookUp(Utilisateurs, Email = varEmailActif));
-Set(varEmpCourant, LookUp(Employes, Email = varEmailActif));
-Set(varSoldeCourant,
-    LookUp(SoldeConges, Employe = varEmailActif && Annee = varAnneeCourante));
-Set(varSoldeDisponible,
-    If(IsBlank(varSoldeCourant), 0,
-       varSoldeCourant.JoursAcquis
-       - varSoldeCourant.JoursPris
-       - varSoldeCourant.JoursEnAttente));
-
-Set(varRole, If(IsBlank(varUsrCourant), "Inconnu", varUsrCourant.Role));
-Set(varEstRH, varRole = "RH");
-Set(varEstManager, varRole = "Manager" || varEstRH)
+// tmrInit.AutoStart = true ; tmrInit.Duration = 1500 ; tmrInit.Repeat = false
+// tmrInit.OnTimerEnd = the full init block above (identical to btnInit.OnSelect)
 ```
 
 ### B.4 `scrAccueil` — contrôles et propriétés
