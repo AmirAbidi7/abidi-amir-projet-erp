@@ -28,16 +28,6 @@ il remplit des tables existantes.
 4. Terminer, puis ouvrir le journal d'import : **aucune ligne en échec**
    avant de passer au fichier suivant.
 
-## La colonne GUID (`crdd2_*id`)
-
-Chaque CSV commence par une colonne `crdd2_<table>id` contenant un GUID
-généré pour chaque ligne. C'est la clé primaire auto-générée de la table :
-certains assistants d'import la signalent comme « champ requis » et refusent
-de continuer sans mappage. Mapper alors cette colonne sur elle-même
-(`crdd2_employeid` → `crdd2_employeid`) : l'import insère les lignes avec
-ces GUID, ce qui est exactement le comportement voulu. Ne jamais laisser
-cette colonne sur « Do not import » si l'assistant l'exige.
-
 ## Points d'attention
 
 - **`Actif`** (`employes.csv`) : valeurs `true`/`false` pour l'assistant

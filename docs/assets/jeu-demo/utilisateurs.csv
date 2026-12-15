@@ -1,7 +1,7 @@
-crdd2_utilisateurid,Email,Role
-25d6b0d5-ae1b-4850-a849-71e35129deb7,jean.dupont@demo.local,Employe
-35aad9aa-f7a0-4808-93d4-a8ab8b6591ae,leila.haddad@demo.local,Employe
-6b64c20f-8e9d-4047-81f4-e1d06f85df65,karim.benali@demo.local,Employe
-ed8c60ee-00d1-47a7-8cf9-c1c8981d5880,sophie.martin@demo.local,Manager
-834d8110-7855-450d-af97-1f4fe4d189e7,amine.ziani@demo.local,Manager
-ebf030b5-aead-445b-aeb1-6fc9784533e3,nadia.cherif@demo.local,RH
+Email,Role
+jean.dupont@demo.local,Employe
+leila.haddad@demo.local,Employe
+karim.benali@demo.local,Employe
+sophie.martin@demo.local,Manager
+amine.ziani@demo.local,Manager
+nadia.cherif@demo.local,RH

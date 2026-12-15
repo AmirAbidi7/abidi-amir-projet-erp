@@ -1,6 +1,6 @@
-crdd2_parametreid,Cle,Valeur,Description
-9f9c5174-9e95-4284-b1e9-2fdfe810f83e,CouvertureMinPourcent,50,Seuil RG-05
-4e77394f-4305-4e95-9e30-cfb027037881,DelaiRelanceHeures,48,FLX-03
-01569283-bb73-4b41-b7ba-64558ce9e14e,NbRelancesMax,2,FLX-03
-2194d466-beae-4395-9e1c-c366931c4274,JoursAcquisAnnuelsDefaut,30,Initialisation
-f24118f7-df36-4b12-aa99-0607b420c4cd,JoursParSemaine,5,RG-01
+Cle,Valeur,Description
+CouvertureMinPourcent,50,Seuil RG-05
+DelaiRelanceHeures,48,FLX-03
+NbRelancesMax,2,FLX-03
+JoursAcquisAnnuelsDefaut,30,Initialisation
+JoursParSemaine,5,RG-01
